@@ -34,7 +34,7 @@ RSpec.describe SubscriptionsController, type: :controller do
       product2 = Product.create!(name: 'Product 2')
 
       get :edit, params: { account_id: account.id, id: subscription.id }
-      expect(assigns(:products)).to match_array([product, product1, product2])
+      expect(assigns(:products)).to match_array([ product, product1, product2 ])
     end
   end
 

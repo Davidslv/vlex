@@ -21,7 +21,7 @@ RSpec.describe UsersController, type: :controller do
       other_user = User.create!(name: 'Other User', email: 'other@example.com', account: other_account)
 
       get :index, params: { account_id: account.id }
-      expect(assigns(:users)).to match_array([user1, user2])
+      expect(assigns(:users)).to match_array([ user1, user2 ])
       expect(assigns(:users)).not_to include(other_user)
     end
   end

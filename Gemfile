@@ -53,10 +53,10 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 
   # RSpec for testing
-  gem 'rspec-rails'
+  gem "rspec-rails"
 
   # FactoryBot for testing
-  gem 'factory_bot_rails'
+  gem "factory_bot_rails"
 end
 
 group :development do
@@ -68,7 +68,7 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
-  gem 'simplecov'
+  gem "simplecov"
   # Controller testing helpers (assigns, assert_template)
-  gem 'rails-controller-testing'
+  gem "rails-controller-testing"
 end

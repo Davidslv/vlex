@@ -1,5 +1,5 @@
 class AccountsController < ApplicationController
-  before_action :set_account, only: [:show, :edit, :update, :destroy]
+  before_action :set_account, only: [ :show, :edit, :update, :destroy ]
 
   def index
     # Ideally we would use a pagination gem here,
@@ -19,7 +19,7 @@ class AccountsController < ApplicationController
     @account = Account.new(account_params)
 
     if @account.save
-      redirect_to @account, notice: t('flash.account_created')
+      redirect_to @account, notice: t("flash.account_created")
     else
       render :new, status: :unprocessable_entity
     end
@@ -30,7 +30,7 @@ class AccountsController < ApplicationController
 
   def update
     if @account.update(account_params)
-      redirect_to @account, notice: t('flash.account_updated')
+      redirect_to @account, notice: t("flash.account_updated")
     else
       render :edit, status: :unprocessable_entity
     end
@@ -38,7 +38,7 @@ class AccountsController < ApplicationController
 
   def destroy
     @account.destroy
-    redirect_to accounts_path, notice: t('flash.account_deleted')
+    redirect_to accounts_path, notice: t("flash.account_deleted")
   end
 
   private

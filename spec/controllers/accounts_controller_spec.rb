@@ -11,7 +11,7 @@ RSpec.describe AccountsController, type: :controller do
       account1 = Account.create!(name: 'Account 1')
       account2 = Account.create!(name: 'Account 2')
       get :index
-      expect(assigns(:accounts)).to match_array([account1, account2])
+      expect(assigns(:accounts)).to match_array([ account1, account2 ])
     end
   end
 

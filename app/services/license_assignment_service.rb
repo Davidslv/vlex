@@ -2,7 +2,7 @@ class LicenseAssignmentService
   def self.available_licenses_for_product(account, product)
     total = total_licenses_for_product(account, product)
     used = used_licenses_for_product(account, product)
-    [total - used, 0].max
+    [ total - used, 0 ].max
   end
 
   def self.total_licenses_for_product(account, product)
@@ -41,7 +41,7 @@ class LicenseAssignmentService
         ).active.exists?
 
         if existing_assignment && active_subscription_exists
-          errors << I18n.t('license_assignments.service_errors.user_already_has_license', user_name: user.name, product_name: product.name)
+          errors << I18n.t("license_assignments.service_errors.user_already_has_license", user_name: user.name, product_name: product.name)
         else
           needed += 1
           assignments_to_create << {
@@ -55,9 +55,9 @@ class LicenseAssignmentService
       # Check if we have enough licenses
       if needed > available
         if available == 1
-          errors << I18n.t('license_assignments.service_errors.insufficient_licenses_one', count: available, product_name: product.name)
+          errors << I18n.t("license_assignments.service_errors.insufficient_licenses_one", count: available, product_name: product.name)
         else
-          errors << I18n.t('license_assignments.service_errors.insufficient_licenses_many', count: available, product_name: product.name)
+          errors << I18n.t("license_assignments.service_errors.insufficient_licenses_many", count: available, product_name: product.name)
         end
       end
     end
@@ -76,13 +76,13 @@ class LicenseAssignmentService
       end
       { success: true, errors: [] }
     rescue ActiveRecord::RecordInvalid => e
-      { success: false, errors: [e.message] }
+      { success: false, errors: [ e.message ] }
     end
   end
 
   def self.bulk_unassign(account:, product_ids:, user_ids:)
-    return { success: false, errors: [I18n.t('license_assignments.service_errors.no_products_specified')] } if product_ids.empty?
-    return { success: false, errors: [I18n.t('license_assignments.service_errors.no_users_specified')] } if user_ids.empty?
+    return { success: false, errors: [ I18n.t("license_assignments.service_errors.no_products_specified") ] } if product_ids.empty?
+    return { success: false, errors: [ I18n.t("license_assignments.service_errors.no_users_specified") ] } if user_ids.empty?
 
     # Convert to integers
     product_ids = product_ids.map(&:to_i).reject(&:zero?).uniq
@@ -96,7 +96,7 @@ class LicenseAssignmentService
     )
 
     if assignments.empty?
-      return { success: false, errors: [I18n.t('license_assignments.service_errors.no_matching_assignments')] }
+      return { success: false, errors: [ I18n.t("license_assignments.service_errors.no_matching_assignments") ] }
     end
 
     count = assignments.count
@@ -149,4 +149,3 @@ class LicenseAssignmentService
     users_products
   end
 end
-

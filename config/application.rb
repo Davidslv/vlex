@@ -20,7 +20,7 @@ module LicenseManagementSystem
       g.jbuilder = false
       g.skip_routes = false
       # Only generate HTML format responses (no JSON)
-      g.formats = [:html]
+      g.formats = [ :html ]
     end
 
     # Configuration for the application, engines, and railties goes here.
@@ -32,6 +32,6 @@ module LicenseManagementSystem
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Add app/services to autoload paths
-    config.autoload_paths << Rails.root.join('app', 'services')
+    config.autoload_paths << Rails.root.join("app", "services")
   end
 end

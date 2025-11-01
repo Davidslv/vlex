@@ -11,7 +11,7 @@ RSpec.describe ProductsController, type: :controller do
       product1 = Product.create!(name: 'Product 1', description: 'Description 1')
       product2 = Product.create!(name: 'Product 2', description: 'Description 2')
       get :index
-      expect(assigns(:products)).to match_array([product1, product2])
+      expect(assigns(:products)).to match_array([ product1, product2 ])
     end
   end
 

@@ -13,9 +13,9 @@ Rails.application.routes.draw do
   root "accounts#index"
 
   resources :accounts do
-    resources :users, only: [:index, :new, :create, :edit, :update, :destroy]
+    resources :users, only: [ :index, :new, :create, :edit, :update, :destroy ]
     resources :subscriptions
-    resources :license_assignments, only: [:index, :create] do
+    resources :license_assignments, only: [ :index, :create ] do
       collection do
         delete :bulk_destroy
       end

@@ -1,5 +1,5 @@
 class ProductsController < ApplicationController
-  before_action :set_product, only: [:show, :edit, :update, :destroy]
+  before_action :set_product, only: [ :show, :edit, :update, :destroy ]
 
   def index
     # Ideally we would use a pagination gem here,
@@ -19,7 +19,7 @@ class ProductsController < ApplicationController
     @product = Product.new(product_params)
 
     if @product.save
-      redirect_to @product, notice: t('flash.product_created')
+      redirect_to @product, notice: t("flash.product_created")
     else
       render :new, status: :unprocessable_entity
     end
@@ -30,7 +30,7 @@ class ProductsController < ApplicationController
 
   def update
     if @product.update(product_params)
-      redirect_to @product, notice: t('flash.product_updated')
+      redirect_to @product, notice: t("flash.product_updated")
     else
       render :edit, status: :unprocessable_entity
     end
@@ -38,7 +38,7 @@ class ProductsController < ApplicationController
 
   def destroy
     @product.destroy
-    redirect_to products_path, notice: t('flash.product_deleted')
+    redirect_to products_path, notice: t("flash.product_deleted")
   end
 
   private

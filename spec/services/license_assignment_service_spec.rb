@@ -95,8 +95,8 @@ RSpec.describe LicenseAssignmentService, type: :service do
 
       result = LicenseAssignmentService.bulk_assign(
         account: account,
-        product_ids: [product1.id, product2.id],
-        user_ids: [user1.id, user2.id]
+        product_ids: [ product1.id, product2.id ],
+        user_ids: [ user1.id, user2.id ]
       )
 
       expect(result[:success]).to be true
@@ -116,8 +116,8 @@ RSpec.describe LicenseAssignmentService, type: :service do
       # Try to assign to 2 users when only 1 license available
       result = LicenseAssignmentService.bulk_assign(
         account: account,
-        product_ids: [product1.id],
-        user_ids: [user1.id, user2.id]
+        product_ids: [ product1.id ],
+        user_ids: [ user1.id, user2.id ]
       )
 
       expect(result[:success]).to be false
@@ -139,8 +139,8 @@ RSpec.describe LicenseAssignmentService, type: :service do
 
       result = LicenseAssignmentService.bulk_assign(
         account: account,
-        product_ids: [product1.id],
-        user_ids: [user1.id, user2.id]
+        product_ids: [ product1.id ],
+        user_ids: [ user1.id, user2.id ]
       )
 
       expect(result[:success]).to be false
@@ -167,8 +167,8 @@ RSpec.describe LicenseAssignmentService, type: :service do
       # First product has enough licenses, second doesn't
       result = LicenseAssignmentService.bulk_assign(
         account: account,
-        product_ids: [product1.id, product2.id],
-        user_ids: [user1.id, user2.id]
+        product_ids: [ product1.id, product2.id ],
+        user_ids: [ user1.id, user2.id ]
       )
 
       # Should fail overall due to insufficient licenses for product2
@@ -240,8 +240,8 @@ RSpec.describe LicenseAssignmentService, type: :service do
 
       result = LicenseAssignmentService.bulk_unassign(
         account: account,
-        product_ids: [product1.id],
-        user_ids: [user1.id]
+        product_ids: [ product1.id ],
+        user_ids: [ user1.id ]
       )
 
       expect(result[:success]).to be true
@@ -284,8 +284,8 @@ RSpec.describe LicenseAssignmentService, type: :service do
 
       result = LicenseAssignmentService.bulk_unassign(
         account: account,
-        product_ids: [product1.id, product2.id],
-        user_ids: [user1.id, user2.id]
+        product_ids: [ product1.id, product2.id ],
+        user_ids: [ user1.id, user2.id ]
       )
 
       expect(result[:success]).to be true
@@ -300,7 +300,7 @@ RSpec.describe LicenseAssignmentService, type: :service do
       result = LicenseAssignmentService.bulk_unassign(
         account: account,
         product_ids: [],
-        user_ids: [user1.id]
+        user_ids: [ user1.id ]
       )
 
       expect(result[:success]).to be false
@@ -310,7 +310,7 @@ RSpec.describe LicenseAssignmentService, type: :service do
     it 'returns error when user_ids is empty array' do
       result = LicenseAssignmentService.bulk_unassign(
         account: account,
-        product_ids: [product1.id],
+        product_ids: [ product1.id ],
         user_ids: []
       )
 
@@ -336,8 +336,8 @@ RSpec.describe LicenseAssignmentService, type: :service do
 
       result = LicenseAssignmentService.bulk_unassign(
         account: account,
-        product_ids: [product1.id],
-        user_ids: [user1.id]
+        product_ids: [ product1.id ],
+        user_ids: [ user1.id ]
       )
 
       expect(result[:success]).to be false
@@ -361,8 +361,8 @@ RSpec.describe LicenseAssignmentService, type: :service do
 
       result = LicenseAssignmentService.bulk_unassign(
         account: account,
-        product_ids: [product1.id.to_s],
-        user_ids: [user1.id.to_s]
+        product_ids: [ product1.id.to_s ],
+        user_ids: [ user1.id.to_s ]
       )
 
       expect(result[:success]).to be true
@@ -386,8 +386,8 @@ RSpec.describe LicenseAssignmentService, type: :service do
 
       result = LicenseAssignmentService.bulk_unassign(
         account: account,
-        product_ids: [product1.id, 0, -1, '0'],
-        user_ids: [user1.id, 0, -1, '0']
+        product_ids: [ product1.id, 0, -1, '0' ],
+        user_ids: [ user1.id, 0, -1, '0' ]
       )
 
       expect(result[:success]).to be true
@@ -411,8 +411,8 @@ RSpec.describe LicenseAssignmentService, type: :service do
 
       result = LicenseAssignmentService.bulk_unassign(
         account: account,
-        product_ids: [product1.id, product1.id],
-        user_ids: [user1.id, user1.id]
+        product_ids: [ product1.id, product1.id ],
+        user_ids: [ user1.id, user1.id ]
       )
 
       expect(result[:success]).to be true
@@ -451,8 +451,8 @@ RSpec.describe LicenseAssignmentService, type: :service do
 
       result = LicenseAssignmentService.bulk_unassign(
         account: account,
-        product_ids: [product1.id],
-        user_ids: [user1.id]
+        product_ids: [ product1.id ],
+        user_ids: [ user1.id ]
       )
 
       expect(result[:success]).to be true
@@ -483,8 +483,8 @@ RSpec.describe LicenseAssignmentService, type: :service do
 
       result = LicenseAssignmentService.bulk_assign(
         account: account,
-        product_ids: [product1.id],
-        user_ids: [user1.id]
+        product_ids: [ product1.id ],
+        user_ids: [ user1.id ]
       )
 
       expect(result[:success]).to be false
@@ -510,8 +510,8 @@ RSpec.describe LicenseAssignmentService, type: :service do
 
       result = LicenseAssignmentService.bulk_assign(
         account: account,
-        product_ids: [product1.id],
-        user_ids: [user1.id]
+        product_ids: [ product1.id ],
+        user_ids: [ user1.id ]
       )
 
       # The code checks if existing_assignment exists AND active_subscription_exists
@@ -533,8 +533,8 @@ RSpec.describe LicenseAssignmentService, type: :service do
 
       result = LicenseAssignmentService.bulk_assign(
         account: account,
-        product_ids: [product1.id],
-        user_ids: [user1.id, user2.id] # Need 2, only 1 available
+        product_ids: [ product1.id ],
+        user_ids: [ user1.id, user2.id ] # Need 2, only 1 available
       )
 
       expect(result[:success]).to be false
@@ -740,4 +740,3 @@ RSpec.describe LicenseAssignmentService, type: :service do
     end
   end
 end
-

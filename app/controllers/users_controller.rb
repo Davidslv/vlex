@@ -1,6 +1,6 @@
 class UsersController < ApplicationController
   before_action :set_account
-  before_action :set_user, only: [:edit, :update, :destroy]
+  before_action :set_user, only: [ :edit, :update, :destroy ]
 
   def index
     # Ideally we would use a pagination gem here,
@@ -17,7 +17,7 @@ class UsersController < ApplicationController
     @user = @account.users.build(user_params)
 
     if @user.save
-      redirect_to account_users_path(@account), notice: t('flash.user_added')
+      redirect_to account_users_path(@account), notice: t("flash.user_added")
     else
       render :new, status: :unprocessable_entity
     end
@@ -28,7 +28,7 @@ class UsersController < ApplicationController
 
   def update
     if @user.update(user_params)
-      redirect_to account_users_path(@account), notice: t('flash.user_updated')
+      redirect_to account_users_path(@account), notice: t("flash.user_updated")
     else
       render :edit, status: :unprocessable_entity
     end
@@ -36,7 +36,7 @@ class UsersController < ApplicationController
 
   def destroy
     @user.destroy
-    redirect_to account_users_path(@account), notice: t('flash.user_deleted')
+    redirect_to account_users_path(@account), notice: t("flash.user_deleted")
   end
 
   private

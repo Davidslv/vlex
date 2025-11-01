@@ -11,7 +11,7 @@ class Subscription < ApplicationRecord
   validate :expires_at_in_future
 
   scope :active, -> {
-    where('issued_at <= ? AND expires_at > ?', Time.current, Time.current)
+    where("issued_at <= ? AND expires_at > ?", Time.current, Time.current)
   }
 
   private
@@ -20,7 +20,7 @@ class Subscription < ApplicationRecord
     return unless issued_at.present? && expires_at.present?
 
     if expires_at <= issued_at
-      errors.add(:expires_at, 'must be after the issued date')
+      errors.add(:expires_at, "must be after the issued date")
     end
   end
 
@@ -28,7 +28,7 @@ class Subscription < ApplicationRecord
     return unless expires_at.present?
 
     if expires_at <= Time.current
-      errors.add(:expires_at, 'must be in the future')
+      errors.add(:expires_at, "must be in the future")
     end
   end
 end

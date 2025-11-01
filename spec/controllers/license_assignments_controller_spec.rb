@@ -45,7 +45,7 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
 
       get :index, params: { account_id: account.id }
       users = assigns(:users)
-      expect(users).to eq([user2, user1]) # Ordered by name: Alpha, Zebra
+      expect(users).to eq([ user2, user1 ]) # Ordered by name: Alpha, Zebra
       expect(users).not_to include(other_user)
     end
   end
@@ -67,14 +67,14 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
       it 'calls LicenseAssignmentService.bulk_assign with correct parameters' do
         expect(LicenseAssignmentService).to receive(:bulk_assign).with(
           account: account,
-          product_ids: [product.id.to_s],
-          user_ids: [user.id.to_s]
+          product_ids: [ product.id.to_s ],
+          user_ids: [ user.id.to_s ]
         ).and_return({ success: true, errors: [] })
 
         post :create, params: {
           account_id: account.id,
-          product_ids: [product.id],
-          user_ids: [user.id]
+          product_ids: [ product.id ],
+          user_ids: [ user.id ]
         }
       end
 
@@ -83,8 +83,8 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
 
         post :create, params: {
           account_id: account.id,
-          product_ids: [product.id],
-          user_ids: [user.id]
+          product_ids: [ product.id ],
+          user_ids: [ user.id ]
         }
 
         expect(response).to redirect_to(account_license_assignments_path(account))
@@ -95,8 +95,8 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
         expect {
           post :create, params: {
             account_id: account.id,
-            product_ids: [product.id],
-            user_ids: [user.id]
+            product_ids: [ product.id ],
+            user_ids: [ user.id ]
           }
         }.to change(LicenseAssignment, :count).by(1)
       end
@@ -107,7 +107,7 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
         post :create, params: {
           account_id: account.id,
           product_ids: [],
-          user_ids: [user.id]
+          user_ids: [ user.id ]
         }
 
         expect(response).to redirect_to(account_license_assignments_path(account))
@@ -117,7 +117,7 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
       it 'redirects with error when user_ids is empty' do
         post :create, params: {
           account_id: account.id,
-          product_ids: [product.id],
+          product_ids: [ product.id ],
           user_ids: []
         }
 
@@ -139,13 +139,13 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
       it 'redirects with service errors when assignment fails' do
         allow(LicenseAssignmentService).to receive(:bulk_assign).and_return({
           success: false,
-          errors: ['Insufficient licenses available']
+          errors: [ 'Insufficient licenses available' ]
         })
 
         post :create, params: {
           account_id: account.id,
-          product_ids: [product.id],
-          user_ids: [user.id]
+          product_ids: [ product.id ],
+          user_ids: [ user.id ]
         }
 
         expect(response).to redirect_to(account_license_assignments_path(account))
@@ -155,14 +155,14 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
       it 'does not create assignments when validation fails' do
         allow(LicenseAssignmentService).to receive(:bulk_assign).and_return({
           success: false,
-          errors: ['Some error']
+          errors: [ 'Some error' ]
         })
 
         expect {
           post :create, params: {
             account_id: account.id,
-            product_ids: [product.id],
-            user_ids: [user.id]
+            product_ids: [ product.id ],
+            user_ids: [ user.id ]
           }
         }.not_to change(LicenseAssignment, :count)
       end
@@ -195,14 +195,14 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
       it 'calls LicenseAssignmentService.bulk_unassign with correct parameters' do
         expect(LicenseAssignmentService).to receive(:bulk_unassign).with(
           account: account,
-          product_ids: [product.id.to_s],
-          user_ids: [user.id.to_s]
+          product_ids: [ product.id.to_s ],
+          user_ids: [ user.id.to_s ]
         ).and_return({ success: true, errors: [], count: 1 })
 
         delete :bulk_destroy, params: {
           account_id: account.id,
-          product_ids: [product.id],
-          user_ids: [user.id]
+          product_ids: [ product.id ],
+          user_ids: [ user.id ]
         }
       end
 
@@ -215,8 +215,8 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
 
         delete :bulk_destroy, params: {
           account_id: account.id,
-          product_ids: [product.id],
-          user_ids: [user.id]
+          product_ids: [ product.id ],
+          user_ids: [ user.id ]
         }
 
         expect(response).to redirect_to(account_license_assignments_path(account))
@@ -228,8 +228,8 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
         expect {
           delete :bulk_destroy, params: {
             account_id: account.id,
-            product_ids: [product.id],
-            user_ids: [user.id]
+            product_ids: [ product.id ],
+            user_ids: [ user.id ]
           }
         }.to change(LicenseAssignment, :count).by(-1)
       end
@@ -244,8 +244,8 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
 
         delete :bulk_destroy, params: {
           account_id: account.id,
-          product_ids: [product.id],
-          user_ids: [user.id, user2.id]
+          product_ids: [ product.id ],
+          user_ids: [ user.id, user2.id ]
         }
 
         expect(flash[:notice]).to eq('Successfully unassigned 2 license(s).')
@@ -257,7 +257,7 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
         delete :bulk_destroy, params: {
           account_id: account.id,
           product_ids: [],
-          user_ids: [user.id]
+          user_ids: [ user.id ]
         }
 
         expect(response).to redirect_to(account_license_assignments_path(account))
@@ -267,7 +267,7 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
       it 'redirects with error when user_ids is empty' do
         delete :bulk_destroy, params: {
           account_id: account.id,
-          product_ids: [product.id],
+          product_ids: [ product.id ],
           user_ids: []
         }
 
@@ -289,13 +289,13 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
       it 'redirects with service errors when unassignment fails' do
         allow(LicenseAssignmentService).to receive(:bulk_unassign).and_return({
           success: false,
-          errors: ['No matching license assignments found']
+          errors: [ 'No matching license assignments found' ]
         })
 
         delete :bulk_destroy, params: {
           account_id: account.id,
-          product_ids: [product.id],
-          user_ids: [user.id]
+          product_ids: [ product.id ],
+          user_ids: [ user.id ]
         }
 
         expect(response).to redirect_to(account_license_assignments_path(account))
@@ -306,18 +306,17 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
         assignment
         allow(LicenseAssignmentService).to receive(:bulk_unassign).and_return({
           success: false,
-          errors: ['No matching license assignments found']
+          errors: [ 'No matching license assignments found' ]
         })
 
         expect {
           delete :bulk_destroy, params: {
             account_id: account.id,
-            product_ids: [product.id],
-            user_ids: [user.id]
+            product_ids: [ product.id ],
+            user_ids: [ user.id ]
           }
         }.not_to change(LicenseAssignment, :count)
       end
     end
   end
 end
-

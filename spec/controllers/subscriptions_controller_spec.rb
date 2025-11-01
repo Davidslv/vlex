@@ -33,7 +33,7 @@ RSpec.describe SubscriptionsController, type: :controller do
       )
 
       get :index, params: { account_id: account.id }
-      expect(assigns(:subscriptions)).to match_array([subscription1])
+      expect(assigns(:subscriptions)).to match_array([ subscription1 ])
       expect(assigns(:subscriptions)).not_to include(other_subscription)
     end
   end
@@ -54,7 +54,7 @@ RSpec.describe SubscriptionsController, type: :controller do
       product2 = Product.create!(name: 'Product 2')
 
       get :new, params: { account_id: account.id }
-      expect(assigns(:products)).to match_array([product1, product2])
+      expect(assigns(:products)).to match_array([ product1, product2 ])
     end
 
     it 'assigns a new subscription to @subscription' do

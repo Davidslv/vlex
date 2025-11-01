@@ -13,7 +13,7 @@ class LicenseAssignmentsController < ApplicationController
 
     if product_ids.empty? || user_ids.empty?
       redirect_to account_license_assignments_path(@account),
-                  alert: t('flash.select_product_and_user')
+                  alert: t("flash.select_product_and_user")
       return
     end
 
@@ -25,10 +25,10 @@ class LicenseAssignmentsController < ApplicationController
 
     if result[:success]
       redirect_to account_license_assignments_path(@account),
-                  notice: t('flash.licenses_assigned')
+                  notice: t("flash.licenses_assigned")
     else
       redirect_to account_license_assignments_path(@account),
-                  alert: result[:errors].join(', ')
+                  alert: result[:errors].join(", ")
     end
   end
 
@@ -38,7 +38,7 @@ class LicenseAssignmentsController < ApplicationController
 
     if product_ids.empty? || user_ids.empty?
       redirect_to account_license_assignments_path(@account),
-                  alert: t('flash.select_product_and_user')
+                  alert: t("flash.select_product_and_user")
       return
     end
 
@@ -50,10 +50,10 @@ class LicenseAssignmentsController < ApplicationController
 
     if result[:success]
       redirect_to account_license_assignments_path(@account),
-                  notice: t('flash.licenses_unassigned', count: result[:count])
+                  notice: t("flash.licenses_unassigned", count: result[:count])
     else
       redirect_to account_license_assignments_path(@account),
-                  alert: result[:errors].join(', ')
+                  alert: result[:errors].join(", ")
     end
   end
 
@@ -63,4 +63,3 @@ class LicenseAssignmentsController < ApplicationController
     @account = Account.find(params[:account_id])
   end
 end
-
