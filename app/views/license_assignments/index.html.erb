@@ -86,7 +86,7 @@
         <% else %>
           <% @users.each do |user| %>
             <%
-              user_active_products = @users_active_products[user.id] || []
+              user_products = @users_products[user.id] || []
             %>
             <label class="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded cursor-pointer">
               <input
@@ -98,8 +98,8 @@
               >
               <span class="text-sm">
                 <%= user.name %>
-                <% if user_active_products.any? %>
-                  <span class="text-xs text-gray-500">(has: <%= user_active_products.map(&:name).join(', ') %>)</span>
+                <% if user_products.any? %>
+                  <span class="text-xs text-gray-500">(has: <%= user_products.map(&:name).join(', ') %>)</span>
                 <% end %>
               </span>
             </label>

@@ -2,9 +2,33 @@ class LicenseAssignmentsController < ApplicationController
   before_action :set_account
 
   def index
-    @products = LicenseAssignmentService.products_with_license_info(@account)
+    # Quick bulk—assumes <50 products/users per account
+    products = Product.joins(:subscriptions)
+                      .where(subscriptions: { account: @account })
+                      .where("subscriptions.issued_at <= ? AND subscriptions.expires_at > ?",
+                             Time.current, Time.current)
+                      .distinct
+
+    @products = products.map do |p|
+      sub = Subscription.where(account: @account, product: p).active.first
+      total = sub&.number_of_licenses || 0
+      used = LicenseAssignment.where(account: @account, product: p).count
+      {
+        product: p,
+        total: total,
+        used: used,
+        available: [total - used, 0].max
+      }
+    end
+
     @users = @account.users.includes(:license_assignments).order(:name)
-    @users_active_products = LicenseAssignmentService.users_with_active_products(@account)
+    @users_products = {}
+    LicenseAssignment.where(account: @account)
+                     .includes(:user, :product)
+                     .each do |la|
+      @users_products[la.user_id] ||= []
+      @users_products[la.user_id] << la.product
+    end
   end
 
   def create
@@ -17,18 +41,28 @@ class LicenseAssignmentsController < ApplicationController
       return
     end
 
-    result = LicenseAssignmentService.bulk_assign(
-      account: @account,
-      product_ids: product_ids,
-      user_ids: user_ids
-    )
+    users = User.where(id: user_ids, account: @account)
+    errors = []
+    success_count = 0
 
-    if result[:success]
+    product_ids.each do |pid|
+      product = Product.find_by(id: pid)
+      next unless product
+
+      result = product.bulk_assign!(users, @account)
+      if result[:success]
+        success_count += result[:count]
+      else
+        errors.concat(result[:errors])
+      end
+    end
+
+    if errors.empty?
       redirect_to account_license_assignments_path(@account),
-                  notice: t("flash.licenses_assigned")
+                  notice: t("flash.licenses_assigned", count: success_count)
     else
       redirect_to account_license_assignments_path(@account),
-                  alert: result[:errors].join(", ")
+                  alert: errors.join(", ")
     end
   end
 
@@ -42,19 +76,17 @@ class LicenseAssignmentsController < ApplicationController
       return
     end
 
-    result = LicenseAssignmentService.bulk_unassign(
+    assignments = LicenseAssignment.where(
       account: @account,
-      product_ids: product_ids,
-      user_ids: user_ids
+      product_id: product_ids,
+      user_id: user_ids
     )
 
-    if result[:success]
-      redirect_to account_license_assignments_path(@account),
-                  notice: t("flash.licenses_unassigned", count: result[:count])
-    else
-      redirect_to account_license_assignments_path(@account),
-                  alert: result[:errors].join(", ")
-    end
+    count = assignments.count
+    assignments.destroy_all
+
+    redirect_to account_license_assignments_path(@account),
+                notice: t("flash.licenses_unassigned", count: count)
   end
 
   private

@@ -1,5 +1,3 @@
-# Query object responsible for mapping users to their active products
-# Uses batch queries to avoid N+1 problems
 class UserActiveProductsQuery
   def initialize(account:)
     @account = account

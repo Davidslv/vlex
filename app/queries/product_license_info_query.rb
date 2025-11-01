@@ -1,5 +1,3 @@
-# Query object responsible for aggregating license information for all products
-# Uses batch queries to avoid N+1 problems
 class ProductLicenseInfoQuery
   def initialize(account:, only_with_active_subscriptions: true)
     @account = account

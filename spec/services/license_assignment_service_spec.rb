@@ -585,13 +585,13 @@ RSpec.describe LicenseAssignmentService, type: :service do
       expect(result).to be_an(Array)
       expect(result.length).to eq(2)
 
-      product1_info = result.find { |p| p[:product].id == product1.id }
+      product1_info = result.find { |product_info| product_info[:product].id == product1.id }
       expect(product1_info).to be_present
       expect(product1_info[:total]).to eq(10)
       expect(product1_info[:used]).to eq(1)
       expect(product1_info[:available]).to eq(9)
 
-      product2_info = result.find { |p| p[:product].id == product2.id }
+      product2_info = result.find { |product_info| product_info[:product].id == product2.id }
       expect(product2_info).to be_present
       expect(product2_info[:total]).to eq(5)
       expect(product2_info[:used]).to eq(0)
@@ -635,12 +635,12 @@ RSpec.describe LicenseAssignmentService, type: :service do
       result = LicenseAssignmentService.products_with_license_info(account, only_with_active_subscriptions: false)
 
       # Should include all products (both with and without subscriptions)
-      product_ids = result.map { |p| p[:product].id }
+      product_ids = result.map { |product_info| product_info[:product].id }
       expect(product_ids).to include(product1.id)
       expect(product_ids).to include(product2.id)
 
-      product1_info = result.find { |p| p[:product].id == product1.id }
-      product2_info = result.find { |p| p[:product].id == product2.id }
+      product1_info = result.find { |product_info| product_info[:product].id == product1.id }
+      product2_info = result.find { |product_info| product_info[:product].id == product2.id }
 
       expect(product1_info[:total]).to eq(10)
       expect(product2_info[:total]).to eq(0)

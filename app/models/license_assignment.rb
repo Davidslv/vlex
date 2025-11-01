@@ -19,6 +19,7 @@ class LicenseAssignment < ApplicationRecord
     end
   end
 
+  # TODO: optimize this query if performance becomes issue
   def no_duplicate_active_license
     return unless account && user && product
 
@@ -30,7 +31,6 @@ class LicenseAssignment < ApplicationRecord
 
     return unless existing_assignment
 
-    # Check if there's an active subscription for this product/account
     active_subscription_exists = Subscription.where(
       account: account,
       product: product

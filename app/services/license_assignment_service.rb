@@ -1,8 +1,6 @@
 # Facade/Adapter class for backward compatibility
-# Delegates to focused service and query objects
 # This allows gradual migration without breaking existing code
 class LicenseAssignmentService
-  # Delegate to query object
   def self.available_licenses_for_product(account, product)
     LicenseAvailabilityQuery.new(account: account, product: product).available_licenses
   end
@@ -15,7 +13,6 @@ class LicenseAssignmentService
     LicenseAvailabilityQuery.new(account: account, product: product).used_licenses
   end
 
-  # Delegate to service objects
   def self.bulk_assign(account:, product_ids:, user_ids:)
     BulkLicenseAssignmentService.new(
       account: account,
@@ -32,7 +29,6 @@ class LicenseAssignmentService
     ).call
   end
 
-  # Delegate to query objects
   def self.products_with_license_info(account, only_with_active_subscriptions: true)
     ProductLicenseInfoQuery.new(
       account: account,

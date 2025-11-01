@@ -1,5 +1,3 @@
-# Query object responsible for calculating license availability for a product
-# Follows Single Responsibility Principle - only handles availability calculations
 class LicenseAvailabilityQuery
   def initialize(account:, product:)
     @account = account
@@ -23,7 +21,6 @@ class LicenseAvailabilityQuery
     [total_licenses - used_licenses, 0].max
   end
 
-  # Convenience method that returns all three values
   def call
     {
       total: total_licenses,

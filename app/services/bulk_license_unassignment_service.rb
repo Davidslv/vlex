@@ -1,5 +1,3 @@
-# Service responsible for bulk unassignment of licenses
-# Follows Single Responsibility Principle - only handles unassignment operations
 class BulkLicenseUnassignmentService
   def initialize(account:, product_ids:, user_ids:)
     @account = account

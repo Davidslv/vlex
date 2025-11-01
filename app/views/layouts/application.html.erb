@@ -21,8 +21,6 @@
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
     <script type="module">
-      // Fallback: Ensure controllers load if Rails script tag doesn't execute
-      // This happens because some browsers may not execute the Rails-generated script tag immediately
       setTimeout(function() {
         if (typeof window.Stimulus === 'undefined') {
           import('controllers').catch(function(err) {

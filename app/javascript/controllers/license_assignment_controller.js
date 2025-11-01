@@ -1,12 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Connects to data-controller="license-assignment"
 export default class extends Controller {
   static targets = ["assignForm", "unassignForm"]
   static values = { errorMessage: String }
 
   connect() {
-    // Clean up any leftover hidden inputs from previous submissions on page load
     this.cleanupHiddenInputs()
   }
 
@@ -29,12 +27,10 @@ export default class extends Controller {
   }
 
   addFormData(form, productCheckboxes, userCheckboxes) {
-    // Always remove any existing hidden inputs first
     form.querySelectorAll('input[type="hidden"][name="product_ids[]"], input[type="hidden"][name="user_ids[]"]').forEach(input => {
       input.remove()
     })
 
-    // Add checked values as hidden inputs
     productCheckboxes.forEach(checkbox => {
       const input = document.createElement('input')
       input.type = 'hidden'
@@ -56,7 +52,6 @@ export default class extends Controller {
     event.preventDefault()
     this.cleanupHiddenInputs()
 
-    // Find checked checkboxes using the name attribute
     const productCheckboxes = Array.from(
       this.element.querySelectorAll('input[type="checkbox"][name="product_ids[]"]')
     ).filter(cb => cb.checked)
@@ -70,11 +65,8 @@ export default class extends Controller {
       return false
     }
 
-    // event.currentTarget is the form element (since the action is on the form)
     const form = event.currentTarget
     this.addFormData(form, productCheckboxes, userCheckboxes)
-
-    // Submit the form programmatically after adding hidden inputs
     form.submit()
   }
 
@@ -82,7 +74,6 @@ export default class extends Controller {
     event.preventDefault()
     this.cleanupHiddenInputs()
 
-    // Find checked checkboxes using the name attribute
     const productCheckboxes = Array.from(
       this.element.querySelectorAll('input[type="checkbox"][name="product_ids[]"]')
     ).filter(cb => cb.checked)
@@ -96,11 +87,8 @@ export default class extends Controller {
       return false
     }
 
-    // event.currentTarget is the form element (since the action is on the form)
     const form = event.currentTarget
     this.addFormData(form, productCheckboxes, userCheckboxes)
-
-    // Submit the form programmatically after adding hidden inputs
     form.submit()
   }
 }
