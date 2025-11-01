@@ -1,0 +1,26 @@
+<div class="w-full">
+  <div class="mb-6">
+    <%= link_to "← Back to Products", products_path, class: "text-blue-600 hover:text-blue-800 mb-4 inline-block" %>
+  </div>
+
+  <div class="bg-white shadow-md rounded-lg p-6">
+    <h1 class="text-3xl font-bold mb-6"><%= @product.name %></h1>
+
+    <div class="border-t pt-4">
+      <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Product ID</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @product.id %></dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Created</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= format_datetime(@product.created_at) %></dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="text-sm font-medium text-gray-500">Description</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @product.description.presence || '<span class="text-gray-400 italic">No description provided</span>'.html_safe %></dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</div>

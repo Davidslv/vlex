@@ -22,8 +22,23 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <main class="container mx-auto mt-28 px-5 flex">
+  <body class="bg-gray-50">
+    <nav class="bg-white shadow-md border-b border-gray-200">
+      <div class="container mx-auto px-5">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center space-x-8">
+            <%= link_to root_path, class: "text-xl font-bold text-gray-900 hover:text-blue-600" do %>
+              License Management
+            <% end %>
+            <div class="flex space-x-4">
+              <%= link_to "Accounts", accounts_path, class: "text-gray-700 hover:text-blue-600 font-medium #{'text-blue-600 border-b-2 border-blue-600' if controller_name == 'accounts'}" %>
+              <%= link_to "Products", products_path, class: "text-gray-700 hover:text-blue-600 font-medium #{'text-blue-600 border-b-2 border-blue-600' if controller_name == 'products'}" %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <main class="container mx-auto mt-8 px-5">
       <%= yield %>
     </main>
   </body>
