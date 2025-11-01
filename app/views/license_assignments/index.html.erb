@@ -1,4 +1,4 @@
-<div class="w-full">
+<div class="w-full" data-controller="license-assignment" data-license-assignment-error-message-value="<%= j(t('flash.select_product_and_user')) %>">
   <!-- Account Name at Top -->
   <h1 class="text-3xl font-bold mb-6"><%= @account.name %></h1>
 
@@ -49,6 +49,7 @@
                 name="product_ids[]"
                 value="<%= product_info[:product].id %>"
                 class="product-checkbox rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                data-license-assignment-target="productCheckbox"
                 autocomplete="off"
               >
               <div class="flex flex-col">
@@ -65,11 +66,11 @@
 
     <!-- Middle Column: Buttons -->
     <div class="flex flex-col justify-center items-center space-y-4">
-      <%= form_with url: account_license_assignments_path(@account), method: :post, local: true, id: "assign-form", class: "w-full", data: { turbo: false }, autocomplete: "off" do |form| %>
+      <%= form_with url: account_license_assignments_path(@account), method: :post, local: true, id: "assign-form", class: "w-full", data: { turbo: false, license_assignment_target: "assignForm", action: "submit->license-assignment#handleAssignSubmit" }, html: { autocomplete: "off" } do |form| %>
         <%= form.submit t('actions.assign'),
             class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg cursor-pointer w-full" %>
       <% end %>
-      <%= form_with url: bulk_destroy_account_license_assignments_path(@account), method: :delete, local: true, id: "unassign-form", class: "w-full", data: { turbo: false }, autocomplete: "off" do |form| %>
+      <%= form_with url: bulk_destroy_account_license_assignments_path(@account), method: :delete, local: true, id: "unassign-form", class: "w-full", data: { turbo: false, license_assignment_target: "unassignForm", action: "submit->license-assignment#handleUnassignSubmit" }, html: { autocomplete: "off" } do |form| %>
         <%= form.submit t('actions.unassign'),
             class: "bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-8 rounded-lg cursor-pointer w-full" %>
       <% end %>
@@ -94,6 +95,7 @@
                 name="user_ids[]"
                 value="<%= user.id %>"
                 class="user-checkbox rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                data-license-assignment-target="userCheckbox"
                 autocomplete="off"
               >
               <span class="text-sm">
@@ -109,84 +111,3 @@
     </div>
   </div>
 </div>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const assignForm = document.getElementById('assign-form');
-    const unassignForm = document.getElementById('unassign-form');
-
-    // Clean up any leftover hidden inputs from previous submissions on page load
-    function cleanupHiddenInputs() {
-      [assignForm, unassignForm].forEach(function(form) {
-        if (form) {
-          form.querySelectorAll('input[type="hidden"][name="product_ids[]"], input[type="hidden"][name="user_ids[]"]').forEach(function(input) {
-            input.remove();
-          });
-        }
-      });
-    }
-
-    // Clean up hidden inputs on page load
-    cleanupHiddenInputs();
-
-    function addFormData(form, productCheckboxes, userCheckboxes) {
-      // Always remove any existing hidden inputs first
-      form.querySelectorAll('input[type="hidden"][name="product_ids[]"], input[type="hidden"][name="user_ids[]"]').forEach(function(input) {
-        input.remove();
-      });
-
-      // Add checked values as hidden inputs
-      productCheckboxes.forEach(function(cb) {
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = 'product_ids[]';
-        input.value = cb.value;
-        form.appendChild(input);
-      });
-
-      userCheckboxes.forEach(function(cb) {
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = 'user_ids[]';
-        input.value = cb.value;
-        form.appendChild(input);
-      });
-    }
-
-    // Handle assign form submission
-    assignForm.addEventListener('submit', function(e) {
-      // Clean up any stale hidden inputs first
-      cleanupHiddenInputs();
-
-      const productCheckboxes = document.querySelectorAll('.product-checkbox:checked');
-      const userCheckboxes = document.querySelectorAll('.user-checkbox:checked');
-
-      if (productCheckboxes.length === 0 || userCheckboxes.length === 0) {
-        e.preventDefault();
-        alert('<%= j(t('flash.select_product_and_user')) %>');
-        return false;
-      }
-
-      addFormData(assignForm, productCheckboxes, userCheckboxes);
-      // Don't clear checkboxes here - let the page reload clear them naturally
-    });
-
-    // Handle unassign form submission
-    unassignForm.addEventListener('submit', function(e) {
-      // Clean up any stale hidden inputs first
-      cleanupHiddenInputs();
-
-      const productCheckboxes = document.querySelectorAll('.product-checkbox:checked');
-      const userCheckboxes = document.querySelectorAll('.user-checkbox:checked');
-
-      if (productCheckboxes.length === 0 || userCheckboxes.length === 0) {
-        e.preventDefault();
-        alert('<%= j(t('flash.select_product_and_user')) %>');
-        return false;
-      }
-
-      addFormData(unassignForm, productCheckboxes, userCheckboxes);
-      // Don't clear checkboxes here - let the page reload clear them naturally
-    });
-  });
-</script>
