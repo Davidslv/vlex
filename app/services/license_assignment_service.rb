@@ -124,5 +124,29 @@ class LicenseAssignmentService
       products_with_licenses
     end
   end
+
+  # Returns a hash mapping user_id => array of products for which the user has active licenses
+  # This efficiently loads all data in batch to avoid N+1 queries
+  def self.users_with_active_products(account)
+    # Get all active subscriptions for this account with their products
+    active_subscriptions = Subscription.where(account: account).active.includes(:product)
+    active_product_ids = active_subscriptions.pluck(:product_id).uniq
+
+    # Get all license assignments for users in this account with their products
+    # Only for products that have active subscriptions
+    assignments = LicenseAssignment
+      .where(account: account, product_id: active_product_ids)
+      .includes(:user, :product)
+
+    # Build hash: user_id => [product, product, ...]
+    users_products = {}
+    assignments.each do |assignment|
+      user_id = assignment.user_id
+      users_products[user_id] ||= []
+      users_products[user_id] << assignment.product
+    end
+
+    users_products
+  end
 end
 

@@ -651,5 +651,93 @@ RSpec.describe LicenseAssignmentService, type: :service do
       expect(result).to be_empty
     end
   end
+
+  describe '.users_with_active_products' do
+    let(:product1) { Product.create!(name: 'Product 1') }
+    let(:product2) { Product.create!(name: 'Product 2') }
+    let(:product3) { Product.create!(name: 'Product 3') }
+    let(:user1) { User.create!(name: 'User 1', email: 'user1@example.com', account: account) }
+    let(:user2) { User.create!(name: 'User 2', email: 'user2@example.com', account: account) }
+
+    context 'when users have active licenses' do
+      before do
+        # Active subscription for product1
+        Subscription.create!(
+          account: account,
+          product: product1,
+          number_of_licenses: 10,
+          issued_at: 1.month.ago,
+          expires_at: 1.year.from_now
+        )
+        # Active subscription for product2
+        Subscription.create!(
+          account: account,
+          product: product2,
+          number_of_licenses: 5,
+          issued_at: 1.week.ago,
+          expires_at: 51.weeks.from_now
+        )
+        # Inactive subscription for product3
+        Subscription.create!(
+          account: account,
+          product: product3,
+          number_of_licenses: 3,
+          issued_at: 1.month.from_now,
+          expires_at: 1.year.from_now
+        )
+
+        # Assign licenses
+        LicenseAssignment.create!(account: account, user: user1, product: product1)
+        LicenseAssignment.create!(account: account, user: user1, product: product2)
+        LicenseAssignment.create!(account: account, user: user2, product: product1)
+        LicenseAssignment.create!(account: account, user: user2, product: product3) # product3 has inactive subscription
+      end
+
+      it 'returns hash mapping user_id to active products' do
+        result = LicenseAssignmentService.users_with_active_products(account)
+
+        expect(result).to be_a(Hash)
+        expect(result[user1.id]).to include(product1, product2)
+        expect(result[user1.id]).not_to include(product3)
+        expect(result[user2.id]).to include(product1)
+        expect(result[user2.id]).not_to include(product3) # product3 subscription is inactive
+      end
+
+      it 'only includes assignments with active subscriptions' do
+        result = LicenseAssignmentService.users_with_active_products(account)
+
+        # user2 has assignment for product3, but subscription is inactive
+        expect(result[user2.id]).not_to include(product3)
+      end
+    end
+
+    context 'when no users have active licenses' do
+      it 'returns empty hash' do
+        result = LicenseAssignmentService.users_with_active_products(account)
+        expect(result).to be_empty
+      end
+    end
+
+    context 'when checking different account' do
+      let(:other_account) { Account.create!(name: 'Other Account') }
+      let(:other_user) { User.create!(name: 'Other User', email: 'other@example.com', account: other_account) }
+
+      before do
+        Subscription.create!(
+          account: account,
+          product: product1,
+          number_of_licenses: 10,
+          issued_at: 1.month.ago,
+          expires_at: 1.year.from_now
+        )
+        LicenseAssignment.create!(account: account, user: user1, product: product1)
+      end
+
+      it 'only returns products for the specified account' do
+        result = LicenseAssignmentService.users_with_active_products(other_account)
+        expect(result).to be_empty
+      end
+    end
+  end
 end
 

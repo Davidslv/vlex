@@ -42,5 +42,86 @@ RSpec.describe User, type: :model do
       expect(user).to respond_to(:license_assignments)
     end
   end
+
+  describe '#active_products_for_account' do
+    let(:user) { User.create!(name: 'Test User', email: 'test@example.com', account: account) }
+    let(:product) { Product.create!(name: 'Test Product', description: 'A test product') }
+    let(:other_account) { Account.create!(name: 'Other Account') }
+
+    context 'when user has active license for a product' do
+      before do
+        subscription = Subscription.create!(
+          account: account,
+          product: product,
+          number_of_licenses: 10,
+          issued_at: 1.month.ago,
+          expires_at: 1.year.from_now
+        )
+        LicenseAssignment.create!(
+          account: account,
+          user: user,
+          product: product
+        )
+      end
+
+      it 'returns products with active subscriptions' do
+        active_products = user.active_products_for_account(account)
+        expect(active_products).to include(product)
+      end
+    end
+
+    context 'when user has license but subscription has not started' do
+      before do
+        subscription = Subscription.create!(
+          account: account,
+          product: product,
+          number_of_licenses: 10,
+          issued_at: 1.month.from_now, # Future issue date
+          expires_at: 1.year.from_now
+        )
+        LicenseAssignment.create!(
+          account: account,
+          user: user,
+          product: product
+        )
+      end
+
+      it 'does not return products with inactive subscriptions' do
+        active_products = user.active_products_for_account(account)
+        expect(active_products).not_to include(product)
+      end
+    end
+
+    context 'when user has no license assignments' do
+      it 'returns an empty array' do
+        active_products = user.active_products_for_account(account)
+        expect(active_products).to be_empty
+      end
+    end
+
+    context 'when checking a different account' do
+      let(:other_product) { Product.create!(name: 'Other Product', description: 'Another product') }
+
+      before do
+        subscription = Subscription.create!(
+          account: account,
+          product: product,
+          number_of_licenses: 10,
+          issued_at: 1.month.ago,
+          expires_at: 1.year.from_now
+        )
+        LicenseAssignment.create!(
+          account: account,
+          user: user,
+          product: product
+        )
+      end
+
+      it 'only returns products for the specified account' do
+        active_products = user.active_products_for_account(other_account)
+        expect(active_products).to be_empty
+      end
+    end
+  end
 end
 

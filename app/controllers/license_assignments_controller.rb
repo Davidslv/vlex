@@ -3,7 +3,8 @@ class LicenseAssignmentsController < ApplicationController
 
   def index
     @products = LicenseAssignmentService.products_with_license_info(@account)
-    @users = @account.users.order(:name)
+    @users = @account.users.includes(:license_assignments).order(:name)
+    @users_active_products = LicenseAssignmentService.users_with_active_products(@account)
   end
 
   def create

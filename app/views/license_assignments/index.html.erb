@@ -86,13 +86,7 @@
         <% else %>
           <% @users.each do |user| %>
             <%
-              # Get products this user already has active licenses for (for display only)
-              user_active_products = LicenseAssignment.where(account: @account, user: user)
-                .includes(:product)
-                .select { |assignment|
-                  Subscription.where(account: @account, product: assignment.product).active.exists?
-                }
-                .map(&:product)
+              user_active_products = @users_active_products[user.id] || []
             %>
             <label class="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded cursor-pointer">
               <input
