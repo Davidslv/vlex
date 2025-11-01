@@ -8,8 +8,6 @@ The License Management System allows administrators to:
 - Manage accounts and their associated users
 - Create and manage products
 - Set up subscriptions for accounts with specific license counts
-- Assign and unassign licenses to users in bulk
-- Track license availability and usage across products
 
 ## Features
 
@@ -38,15 +36,6 @@ The License Management System allows administrators to:
 - **Frontend**: Tailwind CSS, Stimulus, Turbo
 - **I18n**: Rails Internationalization
 
-## Prerequisites
-
-Before you begin, ensure you have the following installed:
-
-- Ruby 3.4.7 or compatible version
-- Bundler gem
-- SQLite3
-- Node.js (for JavaScript assets)
-
 ## Installation
 
 ### 1. Clone the repository
@@ -62,7 +51,7 @@ cd license-management-system
 bundle install
 ```
 
-### 3. Install JavaScript dependencies
+### 3. Precompile assets
 
 ```bash
 bin/rails assets:precompile
@@ -114,6 +103,8 @@ The application will be available at `http://localhost:3000`
 
 ### Run all tests
 
+This codebase uses RSpec as testing suite.
+
 ```bash
 bundle exec rspec
 ```
@@ -121,15 +112,6 @@ bundle exec rspec
 ### Run specific test files
 
 ```bash
-# Run model tests
-bundle exec rspec spec/models
-
-# Run controller tests
-bundle exec rspec spec/controllers
-
-# Run service tests
-bundle exec rspec spec/services
-
 # Run a specific test file
 bundle exec rspec spec/models/user_spec.rb
 ```
@@ -238,22 +220,6 @@ bundle exec brakeman
 
 ## Troubleshooting
 
-- Database errors: `bin/rails db:drop db:create db:migrate db:seed`
+- Database errors: `bin/rails db:drop db:setup`
 - Tailwind CSS issues: `bin/rails tailwindcss:build`
 - Test database: `RAILS_ENV=test bin/rails db:reset`
-
-## Contributing
-
-- Follow existing code style (RuboCop)
-- Write tests for new features (target 100% coverage)
-- Keep controllers thin - delegate business logic to services
-- Use I18n for all user-facing strings
-- Follow RESTful conventions
-
-## License
-
-[Specify your license here]
-
-## Support
-
-[Add support contact information here]
