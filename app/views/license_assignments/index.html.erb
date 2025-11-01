@@ -43,31 +43,19 @@
           <p class="text-gray-500 text-sm">No products with active subscriptions available.</p>
         <% else %>
           <% @products.each do |product_info| %>
-            <%
-              # Get users who already have this product
-              users_with_product = @license_assignments.select do |assignment|
-                assignment.product_id == product_info[:product].id &&
-                Subscription.where(account: @account, product: product_info[:product]).active.exists?
-              end.map(&:user).uniq
-            %>
             <label class="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded cursor-pointer">
               <input
                 type="checkbox"
                 name="product_ids[]"
                 value="<%= product_info[:product].id %>"
-                class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                form="assign-form"
+                class="product-checkbox rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                autocomplete="off"
               >
               <div class="flex flex-col">
                 <span class="text-sm font-medium">
                   <%= product_info[:product].name %>
                   (<%= product_info[:available] %>/<%= product_info[:total] %>)
                 </span>
-                <% if users_with_product.any? %>
-                  <span class="text-xs text-gray-500">
-                    Assigned to: <%= users_with_product.map(&:name).join(', ') %>
-                  </span>
-                <% end %>
               </div>
             </label>
           <% end %>
@@ -77,14 +65,13 @@
 
     <!-- Middle Column: Buttons -->
     <div class="flex flex-col justify-center items-center space-y-4">
-      <%= form_with url: account_license_assignments_path(@account), method: :post, local: true, id: "assign-form", class: "w-full" do |form| %>
+      <%= form_with url: account_license_assignments_path(@account), method: :post, local: true, id: "assign-form", class: "w-full", data: { turbo: false }, autocomplete: "off" do |form| %>
         <%= form.submit "Assign",
             class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg cursor-pointer w-full" %>
       <% end %>
-      <%= form_with url: bulk_destroy_account_license_assignments_path(@account), method: :delete, local: true, id: "unassign-form", class: "w-full", data: { turbo: false } do |form| %>
-        <button type="button" id="unassign-button" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-8 rounded-lg cursor-pointer w-full">
-          Unassign
-        </button>
+      <%= form_with url: bulk_destroy_account_license_assignments_path(@account), method: :delete, local: true, id: "unassign-form", class: "w-full", data: { turbo: false }, autocomplete: "off" do |form| %>
+        <%= form.submit "Unassign",
+            class: "bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-8 rounded-lg cursor-pointer w-full" %>
       <% end %>
       <%= link_to "Back to Account", account_path(@account),
           class: "text-gray-600 hover:text-gray-900 text-sm underline" %>
@@ -100,18 +87,20 @@
           <% @users.each do |user| %>
             <%
               # Get products this user already has active licenses for (for display only)
-              user_active_products = @license_assignments.select do |assignment|
-                assignment.user_id == user.id &&
-                Subscription.where(account: @account, product: assignment.product).active.exists?
-              end.map(&:product)
+              user_active_products = LicenseAssignment.where(account: @account, user: user)
+                .includes(:product)
+                .select { |assignment|
+                  Subscription.where(account: @account, product: assignment.product).active.exists?
+                }
+                .map(&:product)
             %>
             <label class="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded cursor-pointer">
               <input
                 type="checkbox"
                 name="user_ids[]"
                 value="<%= user.id %>"
-                class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                form="assign-form"
+                class="user-checkbox rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                autocomplete="off"
               >
               <span class="text-sm">
                 <%= user.name %>
@@ -125,173 +114,85 @@
       </div>
     </div>
   </div>
-
-  <!-- Show current license assignments -->
-  <div class="mt-8 bg-white rounded-lg shadow-md p-6">
-    <h2 class="text-xl font-semibold mb-4">Current License Assignments</h2>
-    <% if @license_assignments.empty? %>
-      <p class="text-gray-500 text-sm">No licenses have been assigned yet.</p>
-    <% else %>
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
-          <thead class="bg-gray-50">
-            <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                <input type="checkbox" id="select-all-unassign" class="rounded border-gray-300 text-red-600 focus:ring-red-500" form="unassign-form">
-                Select
-              </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-            </tr>
-          </thead>
-          <tbody class="bg-white divide-y divide-gray-200">
-            <% @license_assignments.each do |assignment| %>
-              <%
-                is_active = Subscription.where(account: @account, product: assignment.product).active.exists?
-              %>
-              <tr>
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <input
-                    type="checkbox"
-                    name="assignment_ids[]"
-                    value="<%= assignment.id %>"
-                    class="unassign-checkbox rounded border-gray-300 text-red-600 focus:ring-red-500 cursor-pointer"
-                    form="unassign-form"
-                    data-assignment-id="<%= assignment.id %>"
-                  >
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><%= assignment.user.name %></td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><%= assignment.product.name %></td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <% if is_active %>
-                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Active</span>
-                  <% else %>
-                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Inactive</span>
-                  <% end %>
-                </td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-    <% end %>
-  </div>
 </div>
 
 <script>
-  // Select all checkbox functionality and form submission handler
   document.addEventListener('DOMContentLoaded', function() {
-    const selectAllCheckbox = document.getElementById('select-all-unassign');
-    const unassignCheckboxes = document.querySelectorAll('.unassign-checkbox');
+    const assignForm = document.getElementById('assign-form');
     const unassignForm = document.getElementById('unassign-form');
-    const unassignButton = document.getElementById('unassign-button');
 
-    // Handle button click - collect checkboxes and submit form
-    if (unassignButton && unassignForm) {
-      unassignButton.addEventListener('click', function(event) {
-        event.preventDefault();
-
-        // Find checked checkboxes using :checked CSS selector (most reliable)
-        const checkedCheckboxes = document.querySelectorAll('.unassign-checkbox:checked');
-        console.log('Total .unassign-checkbox:checked found:', checkedCheckboxes.length);
-
-        // Also log all checkboxes for debugging
-        const allCheckboxes = document.querySelectorAll('.unassign-checkbox');
-        allCheckboxes.forEach(function(cb, idx) {
-          console.log(`Checkbox ${idx}: value="${cb.value}", checked=${cb.checked}, type=${cb.type}`);
-        });
-
-        if (checkedCheckboxes.length === 0) {
-          alert('Please select at least one license assignment to remove.\n\nTip: Click the checkboxes in the "Current License Assignments" table below.');
-          return false;
+    // Clean up any leftover hidden inputs from previous submissions on page load
+    function cleanupHiddenInputs() {
+      [assignForm, unassignForm].forEach(function(form) {
+        if (form) {
+          form.querySelectorAll('input[type="hidden"][name="product_ids[]"], input[type="hidden"][name="user_ids[]"]').forEach(function(input) {
+            input.remove();
+          });
         }
-
-        // Convert to array and submit
-        const checkedArray = Array.from(checkedCheckboxes);
-        console.log('Submitting with', checkedArray.length, 'checked checkboxes');
-        submitUnassignForm(checkedArray);
-
-        return false;
       });
     }
 
-    // Helper function to submit the form with assignment IDs
-    function submitUnassignForm(checkedCheckboxes) {
-      const unassignForm = document.getElementById('unassign-form');
-      if (!unassignForm) {
-        alert('Form not found. Please refresh the page.');
-        return;
-      }
+    // Clean up hidden inputs on page load
+    cleanupHiddenInputs();
 
-      const assignmentIds = checkedCheckboxes.map(function(cb) {
-        return cb.value;
-      });
-
-      console.log('Assignment IDs to submit:', assignmentIds);
-
-      // Remove any existing hidden inputs
-      const existingInputs = unassignForm.querySelectorAll('input[name="assignment_ids[]"][type="hidden"]');
-      existingInputs.forEach(function(input) {
+    function addFormData(form, productCheckboxes, userCheckboxes) {
+      // Always remove any existing hidden inputs first
+      form.querySelectorAll('input[type="hidden"][name="product_ids[]"], input[type="hidden"][name="user_ids[]"]').forEach(function(input) {
         input.remove();
       });
 
-      // Add hidden inputs for each checked assignment ID
-      assignmentIds.forEach(function(id) {
+      // Add checked values as hidden inputs
+      productCheckboxes.forEach(function(cb) {
         const input = document.createElement('input');
         input.type = 'hidden';
-        input.name = 'assignment_ids[]';
-        input.value = id;
-        unassignForm.appendChild(input);
+        input.name = 'product_ids[]';
+        input.value = cb.value;
+        form.appendChild(input);
       });
 
-      console.log('Added hidden inputs:', assignmentIds.length);
+      userCheckboxes.forEach(function(cb) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'user_ids[]';
+        input.value = cb.value;
+        form.appendChild(input);
+      });
+    }
 
-      // Submit the form
-      if (unassignForm.requestSubmit) {
-        unassignForm.requestSubmit();
-      } else {
-        unassignForm.submit();
+    // Handle assign form submission
+    assignForm.addEventListener('submit', function(e) {
+      // Clean up any stale hidden inputs first
+      cleanupHiddenInputs();
+
+      const productCheckboxes = document.querySelectorAll('.product-checkbox:checked');
+      const userCheckboxes = document.querySelectorAll('.user-checkbox:checked');
+
+      if (productCheckboxes.length === 0 || userCheckboxes.length === 0) {
+        e.preventDefault();
+        alert('Please select at least one product and one user.');
+        return false;
       }
-    }
 
+      addFormData(assignForm, productCheckboxes, userCheckboxes);
+      // Don't clear checkboxes here - let the page reload clear them naturally
+    });
 
-    if (selectAllCheckbox) {
-      selectAllCheckbox.addEventListener('change', function(e) {
-        unassignCheckboxes.forEach(function(checkbox) {
-          checkbox.checked = selectAllCheckbox.checked;
-        });
-      });
+    // Handle unassign form submission
+    unassignForm.addEventListener('submit', function(e) {
+      // Clean up any stale hidden inputs first
+      cleanupHiddenInputs();
 
-      // Update select-all when individual checkboxes change
-      unassignCheckboxes.forEach(function(checkbox) {
-        checkbox.addEventListener('change', function(e) {
-          const allChecked = Array.from(unassignCheckboxes).every(function(cb) {
-            return cb.checked;
-          });
-          selectAllCheckbox.checked = allChecked;
-          selectAllCheckbox.indeterminate = !allChecked && Array.from(unassignCheckboxes).some(function(cb) {
-            return cb.checked;
-          });
-        });
+      const productCheckboxes = document.querySelectorAll('.product-checkbox:checked');
+      const userCheckboxes = document.querySelectorAll('.user-checkbox:checked');
 
-        // Log click events to debug
-        checkbox.addEventListener('mousedown', function(e) {
-          console.log('Checkbox MOUSEDOWN:', checkbox.value, 'checked before click:', checkbox.checked);
-        });
+      if (productCheckboxes.length === 0 || userCheckboxes.length === 0) {
+        e.preventDefault();
+        alert('Please select at least one product and one user.');
+        return false;
+      }
 
-        checkbox.addEventListener('click', function(e) {
-          // Use setTimeout to read state AFTER the browser updates it
-          setTimeout(function() {
-            console.log('Checkbox CLICKED:', checkbox.value, 'checked AFTER click:', checkbox.checked);
-          }, 0);
-        });
-
-        checkbox.addEventListener('change', function(e) {
-          console.log('Checkbox CHANGED:', checkbox.value, 'checked state:', checkbox.checked);
-        });
-      });
-    }
+      addFormData(unassignForm, productCheckboxes, userCheckboxes);
+      // Don't clear checkboxes here - let the page reload clear them naturally
+    });
   });
 </script>
-

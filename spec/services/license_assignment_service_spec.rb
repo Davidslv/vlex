@@ -122,7 +122,7 @@ RSpec.describe LicenseAssignmentService, type: :service do
 
       expect(result[:success]).to be false
       expect(result[:errors]).to be_present
-      expect(result[:errors]).to include(match(/insufficient licenses/i))
+      expect(result[:errors]).to include(match(/You can only assign/))
     end
 
     it 'prevents duplicate assignments' do

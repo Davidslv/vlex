@@ -54,7 +54,9 @@ class LicenseAssignmentService
 
       # Check if we have enough licenses
       if needed > available
-        errors << "#{product.name} has insufficient licenses. Available: #{available}, Needed: #{needed}"
+        user_count = available == 1 ? "user" : "users"
+        license_count = available == 1 ? "license" : "licenses"
+        errors << "You can only assign #{available} #{user_count} as #{product.name} only has #{available} #{license_count} remaining"
       end
     end
 
@@ -76,22 +78,23 @@ class LicenseAssignmentService
     end
   end
 
-  def self.bulk_unassign(account:, assignment_ids:)
-    return { success: false, errors: ['No assignments specified'] } if assignment_ids.empty?
+  def self.bulk_unassign(account:, product_ids:, user_ids:)
+    return { success: false, errors: ['No products specified'] } if product_ids.empty?
+    return { success: false, errors: ['No users specified'] } if user_ids.empty?
 
-    # Filter out any invalid IDs and ensure they're integers
-    assignment_ids = assignment_ids.map(&:to_i).reject(&:zero?).uniq
+    # Convert to integers
+    product_ids = product_ids.map(&:to_i).reject(&:zero?).uniq
+    user_ids = user_ids.map(&:to_i).reject(&:zero?).uniq
 
-    assignments = LicenseAssignment.where(id: assignment_ids, account: account)
+    # Find all assignments that match the product/user combinations for this account
+    assignments = LicenseAssignment.where(
+      account: account,
+      product_id: product_ids,
+      user_id: user_ids
+    )
 
     if assignments.empty?
-      return { success: false, errors: ['No valid assignments found'] }
-    end
-
-    if assignments.count != assignment_ids.count
-      found_ids = assignments.pluck(:id)
-      missing_ids = assignment_ids - found_ids
-      return { success: false, errors: ["Some assignments could not be found: #{missing_ids.join(', ')}"] }
+      return { success: false, errors: ['No matching license assignments found'] }
     end
 
     count = assignments.count

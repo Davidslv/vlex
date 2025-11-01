@@ -18,7 +18,6 @@ class LicenseAssignmentsController < ApplicationController
 
     @products = products_with_licenses.select { |p| p[:total] > 0 } # Only show products with active subscriptions
     @users = @account.users.order(:name)
-    @license_assignments = LicenseAssignment.where(account: @account).includes(:user, :product)
   end
 
   def create
@@ -47,25 +46,24 @@ class LicenseAssignmentsController < ApplicationController
   end
 
   def bulk_destroy
-    assignment_ids = params[:assignment_ids] || []
+    product_ids = params[:product_ids] || []
+    user_ids = params[:user_ids] || []
 
-    # Convert to integers if they come as strings
-    assignment_ids = assignment_ids.map(&:to_i).reject(&:zero?)
-
-    if assignment_ids.empty?
+    if product_ids.empty? || user_ids.empty?
       redirect_to account_license_assignments_path(@account),
-                  alert: 'Please select at least one license assignment to remove.'
+                  alert: 'Please select at least one product and one user.'
       return
     end
 
     result = LicenseAssignmentService.bulk_unassign(
       account: @account,
-      assignment_ids: assignment_ids
+      product_ids: product_ids,
+      user_ids: user_ids
     )
 
     if result[:success]
       redirect_to account_license_assignments_path(@account),
-                  notice: "Successfully unassigned #{assignment_ids.count} license(s)."
+                  notice: "Successfully unassigned #{result[:count]} license(s)."
     else
       redirect_to account_license_assignments_path(@account),
                   alert: result[:errors].join(', ')
