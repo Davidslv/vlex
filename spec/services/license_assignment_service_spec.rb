@@ -215,6 +215,350 @@ RSpec.describe LicenseAssignmentService, type: :service do
       used = LicenseAssignmentService.used_licenses_for_product(account, product1)
       expect(used).to eq(2)
     end
+
+    it 'returns 0 when no assignments exist' do
+      used = LicenseAssignmentService.used_licenses_for_product(account, product1)
+      expect(used).to eq(0)
+    end
+  end
+
+  describe '.bulk_unassign' do
+    it 'successfully unassigns licenses for single product and user' do
+      subscription = Subscription.create!(
+        account: account,
+        product: product1,
+        number_of_licenses: 10,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+
+      assignment = LicenseAssignment.create!(
+        account: account,
+        user: user1,
+        product: product1
+      )
+
+      result = LicenseAssignmentService.bulk_unassign(
+        account: account,
+        product_ids: [product1.id],
+        user_ids: [user1.id]
+      )
+
+      expect(result[:success]).to be true
+      expect(result[:errors]).to be_empty
+      expect(result[:count]).to eq(1)
+      expect(LicenseAssignment.exists?(assignment.id)).to be false
+    end
+
+    it 'successfully unassigns licenses for multiple products and users' do
+      subscription1 = Subscription.create!(
+        account: account,
+        product: product1,
+        number_of_licenses: 10,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+      subscription2 = Subscription.create!(
+        account: account,
+        product: product2,
+        number_of_licenses: 10,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+
+      assignment1 = LicenseAssignment.create!(
+        account: account,
+        user: user1,
+        product: product1
+      )
+      assignment2 = LicenseAssignment.create!(
+        account: account,
+        user: user2,
+        product: product1
+      )
+      assignment3 = LicenseAssignment.create!(
+        account: account,
+        user: user1,
+        product: product2
+      )
+
+      result = LicenseAssignmentService.bulk_unassign(
+        account: account,
+        product_ids: [product1.id, product2.id],
+        user_ids: [user1.id, user2.id]
+      )
+
+      expect(result[:success]).to be true
+      expect(result[:errors]).to be_empty
+      expect(result[:count]).to eq(3)
+      expect(LicenseAssignment.exists?(assignment1.id)).to be false
+      expect(LicenseAssignment.exists?(assignment2.id)).to be false
+      expect(LicenseAssignment.exists?(assignment3.id)).to be false
+    end
+
+    it 'returns error when product_ids is empty array' do
+      result = LicenseAssignmentService.bulk_unassign(
+        account: account,
+        product_ids: [],
+        user_ids: [user1.id]
+      )
+
+      expect(result[:success]).to be false
+      expect(result[:errors]).to include('No products specified')
+    end
+
+    it 'returns error when user_ids is empty array' do
+      result = LicenseAssignmentService.bulk_unassign(
+        account: account,
+        product_ids: [product1.id],
+        user_ids: []
+      )
+
+      expect(result[:success]).to be false
+      expect(result[:errors]).to include('No users specified')
+    end
+
+    it 'returns error when no matching assignments found' do
+      subscription = Subscription.create!(
+        account: account,
+        product: product1,
+        number_of_licenses: 10,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+
+      # Create assignment for different product
+      LicenseAssignment.create!(
+        account: account,
+        user: user1,
+        product: product2
+      )
+
+      result = LicenseAssignmentService.bulk_unassign(
+        account: account,
+        product_ids: [product1.id],
+        user_ids: [user1.id]
+      )
+
+      expect(result[:success]).to be false
+      expect(result[:errors]).to include('No matching license assignments found')
+    end
+
+    it 'handles string IDs and converts them to integers' do
+      subscription = Subscription.create!(
+        account: account,
+        product: product1,
+        number_of_licenses: 10,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+
+      assignment = LicenseAssignment.create!(
+        account: account,
+        user: user1,
+        product: product1
+      )
+
+      result = LicenseAssignmentService.bulk_unassign(
+        account: account,
+        product_ids: [product1.id.to_s],
+        user_ids: [user1.id.to_s]
+      )
+
+      expect(result[:success]).to be true
+      expect(result[:count]).to eq(1)
+    end
+
+    it 'filters out zero and negative IDs' do
+      subscription = Subscription.create!(
+        account: account,
+        product: product1,
+        number_of_licenses: 10,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+
+      assignment = LicenseAssignment.create!(
+        account: account,
+        user: user1,
+        product: product1
+      )
+
+      result = LicenseAssignmentService.bulk_unassign(
+        account: account,
+        product_ids: [product1.id, 0, -1, '0'],
+        user_ids: [user1.id, 0, -1, '0']
+      )
+
+      expect(result[:success]).to be true
+      expect(result[:count]).to eq(1)
+    end
+
+    it 'removes duplicate IDs' do
+      subscription = Subscription.create!(
+        account: account,
+        product: product1,
+        number_of_licenses: 10,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+
+      assignment = LicenseAssignment.create!(
+        account: account,
+        user: user1,
+        product: product1
+      )
+
+      result = LicenseAssignmentService.bulk_unassign(
+        account: account,
+        product_ids: [product1.id, product1.id],
+        user_ids: [user1.id, user1.id]
+      )
+
+      expect(result[:success]).to be true
+      expect(result[:count]).to eq(1) # Should only count unique assignment
+    end
+
+    it 'only unassigns assignments for the specified account' do
+      other_account = Account.create!(name: 'Other Account')
+      other_user = User.create!(name: 'Other User', email: 'other@example.com', account: other_account)
+
+      subscription1 = Subscription.create!(
+        account: account,
+        product: product1,
+        number_of_licenses: 10,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+      subscription2 = Subscription.create!(
+        account: other_account,
+        product: product1,
+        number_of_licenses: 10,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+
+      assignment1 = LicenseAssignment.create!(
+        account: account,
+        user: user1,
+        product: product1
+      )
+      assignment2 = LicenseAssignment.create!(
+        account: other_account,
+        user: other_user,
+        product: product1
+      )
+
+      result = LicenseAssignmentService.bulk_unassign(
+        account: account,
+        product_ids: [product1.id],
+        user_ids: [user1.id]
+      )
+
+      expect(result[:success]).to be true
+      expect(result[:count]).to eq(1)
+      expect(LicenseAssignment.exists?(assignment1.id)).to be false
+      expect(LicenseAssignment.exists?(assignment2.id)).to be true # Other account's assignment should remain
+    end
+  end
+
+  describe '.bulk_assign edge cases' do
+    it 'handles RecordInvalid exception' do
+      subscription = Subscription.create!(
+        account: account,
+        product: product1,
+        number_of_licenses: 10,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+
+      # Create an invalid user that will fail validation
+      invalid_user = User.new(name: '', email: 'invalid@example.com', account: account)
+      invalid_user.save(validate: false) # Skip validation to create invalid record
+
+      # Mock LicenseAssignment.create! to raise RecordInvalid
+      allow(LicenseAssignment).to receive(:create!).and_raise(
+        ActiveRecord::RecordInvalid.new(LicenseAssignment.new)
+      )
+
+      result = LicenseAssignmentService.bulk_assign(
+        account: account,
+        product_ids: [product1.id],
+        user_ids: [user1.id]
+      )
+
+      expect(result[:success]).to be false
+      expect(result[:errors]).to be_present
+    end
+
+    it 'prevents assignment when existing assignment exists and active subscription exists' do
+      # Create an active subscription
+      active_subscription = Subscription.create!(
+        account: account,
+        product: product1,
+        number_of_licenses: 5,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+
+      # Create existing assignment
+      LicenseAssignment.create!(
+        account: account,
+        user: user1,
+        product: product1
+      )
+
+      result = LicenseAssignmentService.bulk_assign(
+        account: account,
+        product_ids: [product1.id],
+        user_ids: [user1.id]
+      )
+
+      # The code checks if existing_assignment exists AND active_subscription_exists
+      # If both are true, it prevents assignment
+      expect(result[:success]).to be false
+      expect(result[:errors]).to include(match(/already has an active license/i))
+    end
+
+    it 'does not create assignments when there are errors' do
+      subscription = Subscription.create!(
+        account: account,
+        product: product1,
+        number_of_licenses: 1,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+
+      initial_count = LicenseAssignment.count
+
+      result = LicenseAssignmentService.bulk_assign(
+        account: account,
+        product_ids: [product1.id],
+        user_ids: [user1.id, user2.id] # Need 2, only 1 available
+      )
+
+      expect(result[:success]).to be false
+      expect(LicenseAssignment.count).to eq(initial_count) # No assignments should be created
+    end
+  end
+
+  describe '.total_licenses_for_product' do
+    it 'returns 0 when no subscriptions exist' do
+      total = LicenseAssignmentService.total_licenses_for_product(account, product1)
+      expect(total).to eq(0)
+    end
+  end
+
+  describe '.available_licenses_for_product edge cases' do
+    it 'returns 0 when used licenses exceed total (should not happen but handled)' do
+      # This shouldn't normally happen, but the code has [total - used, 0].max
+      # Let's create a scenario where assignments exist but no active subscription
+      LicenseAssignment.create!(account: account, user: user1, product: product1)
+
+      available = LicenseAssignmentService.available_licenses_for_product(account, product1)
+      # total = 0 (no active subscription), used = 1, so 0 - 1 = -1, max with 0 = 0
+      expect(available).to eq(0)
+    end
   end
 end
 
