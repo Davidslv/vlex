@@ -2,19 +2,26 @@ class LicenseAssignmentsController < ApplicationController
   before_action :set_account
 
   def index
-    # Quick bulk—assumes <50 products/users per account
-    products = Product.joins(:subscriptions)
-                      .where(subscriptions: { account: @account })
-                      .where("subscriptions.issued_at <= ? AND subscriptions.expires_at > ?",
-                             Time.current, Time.current)
-                      .distinct
+    subscription_totals = Subscription
+      .where(account: @account)
+      .active
+      .group(:product_id)
+      .sum(:number_of_licenses)
 
-    @products = products.map do |p|
-      sub = Subscription.where(account: @account, product: p).active.first
-      total = sub&.number_of_licenses || 0
-      used = LicenseAssignment.where(account: @account, product: p).count
+    assignment_counts = LicenseAssignment
+      .where(account: @account)
+      .group(:product_id)
+      .count
+
+    product_ids = subscription_totals.keys
+    products = Product.where(id: product_ids).index_by(&:id)
+
+    @products = product_ids.map do |product_id|
+      product = products[product_id]
+      total = subscription_totals[product_id] || 0
+      used = assignment_counts[product_id] || 0
       {
-        product: p,
+        product: product,
         total: total,
         used: used,
         available: [total - used, 0].max
@@ -22,47 +29,31 @@ class LicenseAssignmentsController < ApplicationController
     end
 
     @users = @account.users.includes(:license_assignments).order(:name)
+
+    active_product_ids = @account.subscriptions.active.pluck(:product_id).uniq
     @users_products = {}
-    LicenseAssignment.where(account: @account)
-                     .includes(:user, :product)
-                     .each do |la|
-      @users_products[la.user_id] ||= []
-      @users_products[la.user_id] << la.product
-    end
+    LicenseAssignment
+      .where(account: @account, product_id: active_product_ids)
+      .includes(:user, :product)
+      .each do |assignment|
+        @users_products[assignment.user_id] ||= []
+        @users_products[assignment.user_id] << assignment.product
+      end
   end
 
   def create
-    product_ids = params[:product_ids] || []
-    user_ids = params[:user_ids] || []
+    result = BulkLicenseAssignmentService.new(
+      account: @account,
+      product_ids: params[:product_ids] || [],
+      user_ids: params[:user_ids] || []
+    ).call
 
-    if product_ids.empty? || user_ids.empty?
+    if result[:success]
       redirect_to account_license_assignments_path(@account),
-                  alert: t("flash.select_product_and_user")
-      return
-    end
-
-    users = User.where(id: user_ids, account: @account)
-    errors = []
-    success_count = 0
-
-    product_ids.each do |pid|
-      product = Product.find_by(id: pid)
-      next unless product
-
-      result = product.bulk_assign!(users, @account)
-      if result[:success]
-        success_count += result[:count]
-      else
-        errors.concat(result[:errors])
-      end
-    end
-
-    if errors.empty?
-      redirect_to account_license_assignments_path(@account),
-                  notice: t("flash.licenses_assigned", count: success_count)
+                  notice: t("flash.licenses_assigned", count: result[:count])
     else
       redirect_to account_license_assignments_path(@account),
-                  alert: errors.join(", ")
+                  alert: result[:errors].join(", ")
     end
   end
 
