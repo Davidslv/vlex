@@ -15,6 +15,11 @@ Rails.application.routes.draw do
   resources :accounts do
     resources :users, only: [:index, :new, :create]
     resources :subscriptions
+    resources :license_assignments, only: [:index, :create] do
+      collection do
+        delete :bulk_destroy
+      end
+    end
   end
   resources :products
 end

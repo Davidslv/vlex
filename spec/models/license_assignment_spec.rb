@@ -30,6 +30,34 @@ RSpec.describe LicenseAssignment, type: :model do
       expect(assignment).not_to be_valid
       expect(assignment.errors[:user]).to be_present
     end
+
+    it 'prevents duplicate active license assignments when active subscription exists' do
+      # Create an active subscription
+      subscription = Subscription.create!(
+        account: account,
+        product: product,
+        number_of_licenses: 10,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+
+      # Create first license assignment
+      LicenseAssignment.create!(account: account, user: user, product: product)
+
+      # Try to create duplicate while subscription is active
+      duplicate = LicenseAssignment.new(account: account, user: user, product: product)
+      expect(duplicate).not_to be_valid
+      expect(duplicate.errors[:base]).to include('User already has an active license for this product')
+    end
+
+    it 'allows assignment when no active subscription exists' do
+      # Create license assignment without active subscription (should work)
+      assignment = LicenseAssignment.new(account: account, user: user, product: product)
+      # This should be valid because there's no active subscription to conflict with
+      # But actually, we might want to require an active subscription to assign licenses
+      # For now, let's just test the duplicate prevention
+      expect(assignment).to be_valid
+    end
   end
 
   describe 'associations' do
