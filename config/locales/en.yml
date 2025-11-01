@@ -1,31 +1,159 @@
-# Files in the config/locales directory are used for internationalization and
-# are automatically loaded by Rails. If you want to use locales other than
-# English, add the necessary files in this directory.
-#
-# To use the locales, use `I18n.t`:
-#
-#     I18n.t "hello"
-#
-# In views, this is aliased to just `t`:
-#
-#     <%= t("hello") %>
-#
-# To use a different locale, set it with `I18n.locale`:
-#
-#     I18n.locale = :es
-#
-# This would use the information in config/locales/es.yml.
-#
-# To learn more about the API, please read the Rails Internationalization guide
-# at https://guides.rubyonrails.org/i18n.html.
-#
-# Be aware that YAML interprets the following case-insensitive strings as
-# booleans: `true`, `false`, `on`, `off`, `yes`, `no`. Therefore, these strings
-# must be quoted to be interpreted as strings. For example:
-#
-#     en:
-#       "yes": yup
-#       enabled: "ON"
-
 en:
-  hello: "Hello world"
+  app_name: "License Management System"
+
+  # Navigation
+  navigation:
+    license_management: "License Management"
+    accounts: "Accounts"
+    products: "Products"
+
+  # Common actions
+  actions:
+    create: "Create"
+    update: "Update"
+    delete: "Delete"
+    edit: "Edit"
+    show: "Show"
+    back: "Back"
+    assign: "Assign"
+    unassign: "Unassign"
+    cancel: "Cancel"
+
+  # Flash messages
+  flash:
+    # Success messages
+    account_created: "Account was successfully created."
+    product_created: "Product was successfully created."
+    user_added: "User was successfully added."
+    subscription_created: "Subscription was successfully created."
+    subscription_updated: "Subscription was successfully updated."
+    subscription_deleted: "Subscription was successfully deleted."
+    licenses_assigned: "Licenses assigned successfully."
+    licenses_unassigned: "Successfully unassigned %{count} license(s)."
+
+    # Error messages
+    select_product_and_user: "Please select at least one product and one user."
+
+  # Common table headers and labels
+  table:
+    name: "Name"
+    description: "Description"
+    email: "Email"
+    created: "Created"
+    actions: "Actions"
+    view: "View"
+
+  # Common buttons and links
+  buttons:
+    new_product: "New Product"
+    new_account: "New Account"
+    add_user: "Add User"
+    create_first_product: "Create your first product"
+    create_first_account: "Create your first account"
+    add_first_user: "Add your first user"
+    back_to_account: "← Back to Account"
+
+  # Controllers
+  license_assignments:
+    index:
+      title: "Products"
+      users_title: "Users"
+      no_products: "No products with active subscriptions available."
+      no_users: "No users in this account."
+      back_to_account: "Back to Account"
+
+    service_errors:
+      no_products_specified: "No products specified"
+      no_users_specified: "No users specified"
+      no_matching_assignments: "No matching license assignments found"
+      user_already_has_license: "%{user_name} already has an active license for %{product_name}"
+      insufficient_licenses_one: "You can only assign %{count} user as %{product_name} only has %{count} license remaining"
+      insufficient_licenses_many: "You can only assign %{count} users as %{product_name} only has %{count} licenses remaining"
+
+  accounts:
+    index:
+      title: "Accounts"
+      no_accounts: "No accounts yet."
+
+    show:
+      back_to_accounts: "← Back to Accounts"
+      account_id: "Account ID"
+      created: "Created"
+      manage_users: "Manage Users"
+      manage_subscriptions: "Manage Subscriptions"
+      assign_licenses: "Assign Licenses"
+
+    form:
+      create_account: "Create Account"
+      enter_account_name: "Enter account name"
+      errors_prohibited: "error prohibited this account from being saved:"
+
+  products:
+    index:
+      title: "Products"
+      no_products: "No products yet."
+
+    form:
+      create_product: "Create Product"
+      enter_product_name: "Enter product name"
+      enter_product_description: "Enter product description"
+      errors_prohibited: "error prohibited this product from being saved:"
+
+  users:
+    index:
+      title: "Users for %{account_name}"
+      manage_users: "Manage users in this account"
+      no_users: "No users in this account yet."
+
+    form:
+      add_user: "Add User"
+      enter_user_name: "Enter user name"
+      enter_user_email: "Enter user email"
+      email_unique: "Email must be unique across all users"
+      errors_prohibited: "error prohibited this user from being saved:"
+
+  subscriptions:
+    index:
+      title: "Subscriptions for %{account_name}"
+      back_to_account: "← Back to Account"
+      new_subscription: "Add Subscription"
+      manage_subscriptions: "Manage product subscriptions for this account"
+      no_subscriptions: "No subscriptions for this account yet."
+      add_first_subscription: "Add your first subscription"
+    delete_confirm: "Are you sure you want to delete this subscription?"
+
+    new:
+      title: "Add Subscription to %{account_name}"
+      description: "Create a new product subscription for this account"
+      back_to_subscriptions: "← Back to Subscriptions"
+
+    edit:
+      title: "Edit Subscription"
+      description: "Update the subscription details"
+      back_to_subscriptions: "← Back to Subscriptions"
+
+    form:
+      product_label: "Product"
+      select_product: "Select a product"
+      select_product_hint: "Select a product to subscribe to"
+      number_of_licenses: "Number of licenses"
+      enter_number_of_licenses: "Enter number of licenses"
+      licenses_hint: "Number of licenses should be greater than or equal to 0"
+      issued_at: "Issued At"
+      issued_at_hint: "When was this subscription issued?"
+      expires_at: "Expires At"
+      expires_at_hint: "When does this subscription expire?"
+      create_subscription: "Create Subscription"
+      update_subscription: "Update Subscription"
+      errors_prohibited: "error prohibited this subscription from being saved:"
+
+  # Models
+  activerecord:
+    errors:
+      models:
+        license_assignment:
+          attributes:
+            user:
+              must_belong_to_account: "must belong to the specified account"
+          messages:
+            user_already_has_active_license: "User already has an active license for this product"

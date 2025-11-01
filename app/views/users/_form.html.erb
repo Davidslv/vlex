@@ -9,7 +9,7 @@
         </div>
         <div class="ml-3">
           <h3 class="text-sm font-medium text-red-800">
-            <%= pluralize(user.errors.count, "error") %> prohibited this user from being saved:
+            <%= pluralize(user.errors.count, "error") %> <%= t('users.form.errors_prohibited') %>
           </h3>
           <div class="mt-2 text-sm text-red-700">
             <ul class="list-disc pl-5 space-y-1">
@@ -25,16 +25,16 @@
 
   <div>
     <%= form.label :name, class: "block text-sm font-medium text-gray-700 mb-2" %>
-    <%= form.text_field :name, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm px-3 py-2 border", placeholder: "Enter user name" %>
+    <%= form.text_field :name, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm px-3 py-2 border", placeholder: t('users.form.enter_user_name') %>
   </div>
 
   <div>
     <%= form.label :email, class: "block text-sm font-medium text-gray-700 mb-2" %>
-    <%= form.email_field :email, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm px-3 py-2 border", placeholder: "Enter user email" %>
-    <p class="mt-1 text-sm text-gray-500">Email must be unique across all users</p>
+    <%= form.email_field :email, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm px-3 py-2 border", placeholder: t('users.form.enter_user_email') %>
+    <p class="mt-1 text-sm text-gray-500"><%= t('users.form.email_unique') %></p>
   </div>
 
   <div>
-    <%= form.submit "Add User", class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg cursor-pointer" %>
+    <%= form.submit t('users.form.add_user'), class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg cursor-pointer" %>
   </div>
 <% end %>

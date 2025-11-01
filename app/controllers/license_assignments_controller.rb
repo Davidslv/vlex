@@ -12,7 +12,7 @@ class LicenseAssignmentsController < ApplicationController
 
     if product_ids.empty? || user_ids.empty?
       redirect_to account_license_assignments_path(@account),
-                  alert: 'Please select at least one product and one user.'
+                  alert: t('flash.select_product_and_user')
       return
     end
 
@@ -24,7 +24,7 @@ class LicenseAssignmentsController < ApplicationController
 
     if result[:success]
       redirect_to account_license_assignments_path(@account),
-                  notice: 'Licenses assigned successfully.'
+                  notice: t('flash.licenses_assigned')
     else
       redirect_to account_license_assignments_path(@account),
                   alert: result[:errors].join(', ')
@@ -37,7 +37,7 @@ class LicenseAssignmentsController < ApplicationController
 
     if product_ids.empty? || user_ids.empty?
       redirect_to account_license_assignments_path(@account),
-                  alert: 'Please select at least one product and one user.'
+                  alert: t('flash.select_product_and_user')
       return
     end
 
@@ -49,7 +49,7 @@ class LicenseAssignmentsController < ApplicationController
 
     if result[:success]
       redirect_to account_license_assignments_path(@account),
-                  notice: "Successfully unassigned #{result[:count]} license(s)."
+                  notice: t('flash.licenses_unassigned', count: result[:count])
     else
       redirect_to account_license_assignments_path(@account),
                   alert: result[:errors].join(', ')

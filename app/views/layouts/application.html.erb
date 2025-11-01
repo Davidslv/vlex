@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "License Management System" %></title>
+    <title><%= content_for(:title) || t('app_name') %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -28,11 +28,11 @@
         <div class="flex justify-between items-center h-16">
           <div class="flex items-center space-x-8">
             <%= link_to root_path, class: "text-xl font-bold text-gray-900 hover:text-blue-600" do %>
-              License Management
+              <%= t('navigation.license_management') %>
             <% end %>
             <div class="flex space-x-4">
-              <%= link_to "Accounts", accounts_path, class: "text-gray-700 hover:text-blue-600 font-medium #{'text-blue-600 border-b-2 border-blue-600' if controller_name == 'accounts'}" %>
-              <%= link_to "Products", products_path, class: "text-gray-700 hover:text-blue-600 font-medium #{'text-blue-600 border-b-2 border-blue-600' if controller_name == 'products'}" %>
+              <%= link_to t('navigation.accounts'), accounts_path, class: "text-gray-700 hover:text-blue-600 font-medium #{'text-blue-600 border-b-2 border-blue-600' if controller_name == 'accounts'}" %>
+              <%= link_to t('navigation.products'), products_path, class: "text-gray-700 hover:text-blue-600 font-medium #{'text-blue-600 border-b-2 border-blue-600' if controller_name == 'products'}" %>
             </div>
           </div>
         </div>

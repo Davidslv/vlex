@@ -1,26 +1,26 @@
 <div class="w-full">
   <div class="mb-6">
-    <%= link_to "← Back to Accounts", accounts_path, class: "text-blue-600 hover:text-blue-800 mb-4 inline-block" %>
+    <%= link_to "← #{t('accounts.show.back_to_accounts')}", accounts_path, class: "text-blue-600 hover:text-blue-800 mb-4 inline-block" %>
   </div>
 
   <div class="bg-white shadow-md rounded-lg p-6">
     <div class="flex justify-between items-center mb-6">
       <h1 class="text-3xl font-bold"><%= @account.name %></h1>
       <div class="flex space-x-3">
-        <%= link_to "Manage Users", account_users_path(@account), class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg" %>
-        <%= link_to "Manage Subscriptions", account_subscriptions_path(@account), class: "bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg" %>
-        <%= link_to "Assign Licenses", account_license_assignments_path(@account), class: "bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-4 rounded-lg" %>
+        <%= link_to t('accounts.show.manage_users'), account_users_path(@account), class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg" %>
+        <%= link_to t('accounts.show.manage_subscriptions'), account_subscriptions_path(@account), class: "bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg" %>
+        <%= link_to t('accounts.show.assign_licenses'), account_license_assignments_path(@account), class: "bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-4 rounded-lg" %>
       </div>
     </div>
 
     <div class="border-t pt-4">
       <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
         <div>
-          <dt class="text-sm font-medium text-gray-500">Account ID</dt>
+          <dt class="text-sm font-medium text-gray-500"><%= t('accounts.show.account_id') %></dt>
           <dd class="mt-1 text-sm text-gray-900"><%= @account.id %></dd>
         </div>
         <div>
-          <dt class="text-sm font-medium text-gray-500">Created</dt>
+          <dt class="text-sm font-medium text-gray-500"><%= t('accounts.show.created') %></dt>
           <dd class="mt-1 text-sm text-gray-900"><%= format_datetime(@account.created_at) %></dd>
         </div>
       </dl>

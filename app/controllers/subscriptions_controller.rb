@@ -18,7 +18,7 @@ class SubscriptionsController < ApplicationController
     @subscription = @account.subscriptions.build(subscription_params)
 
     if @subscription.save
-      redirect_to account_subscriptions_path(@account), notice: 'Subscription was successfully created.'
+      redirect_to account_subscriptions_path(@account), notice: t('flash.subscription_created')
     else
       render :new, status: :unprocessable_entity
     end
@@ -29,7 +29,7 @@ class SubscriptionsController < ApplicationController
 
   def update
     if @subscription.update(subscription_params)
-      redirect_to account_subscriptions_path(@account), notice: 'Subscription was successfully updated.'
+      redirect_to account_subscriptions_path(@account), notice: t('flash.subscription_updated')
     else
       render :edit, status: :unprocessable_entity
     end
@@ -37,7 +37,7 @@ class SubscriptionsController < ApplicationController
 
   def destroy
     @subscription.destroy
-    redirect_to account_subscriptions_path(@account), notice: 'Subscription was successfully deleted.'
+    redirect_to account_subscriptions_path(@account), notice: t('flash.subscription_deleted')
   end
 
   private

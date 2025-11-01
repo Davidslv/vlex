@@ -41,7 +41,7 @@ class LicenseAssignmentService
         ).active.exists?
 
         if existing_assignment && active_subscription_exists
-          errors << "#{user.name} already has an active license for #{product.name}"
+          errors << I18n.t('license_assignments.service_errors.user_already_has_license', user_name: user.name, product_name: product.name)
         else
           needed += 1
           assignments_to_create << {
@@ -54,9 +54,11 @@ class LicenseAssignmentService
 
       # Check if we have enough licenses
       if needed > available
-        user_count = available == 1 ? "user" : "users"
-        license_count = available == 1 ? "license" : "licenses"
-        errors << "You can only assign #{available} #{user_count} as #{product.name} only has #{available} #{license_count} remaining"
+        if available == 1
+          errors << I18n.t('license_assignments.service_errors.insufficient_licenses_one', count: available, product_name: product.name)
+        else
+          errors << I18n.t('license_assignments.service_errors.insufficient_licenses_many', count: available, product_name: product.name)
+        end
       end
     end
 
@@ -79,8 +81,8 @@ class LicenseAssignmentService
   end
 
   def self.bulk_unassign(account:, product_ids:, user_ids:)
-    return { success: false, errors: ['No products specified'] } if product_ids.empty?
-    return { success: false, errors: ['No users specified'] } if user_ids.empty?
+    return { success: false, errors: [I18n.t('license_assignments.service_errors.no_products_specified')] } if product_ids.empty?
+    return { success: false, errors: [I18n.t('license_assignments.service_errors.no_users_specified')] } if user_ids.empty?
 
     # Convert to integers
     product_ids = product_ids.map(&:to_i).reject(&:zero?).uniq
@@ -94,7 +96,7 @@ class LicenseAssignmentService
     )
 
     if assignments.empty?
-      return { success: false, errors: ['No matching license assignments found'] }
+      return { success: false, errors: [I18n.t('license_assignments.service_errors.no_matching_assignments')] }
     end
 
     count = assignments.count

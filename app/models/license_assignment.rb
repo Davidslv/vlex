@@ -15,7 +15,7 @@ class LicenseAssignment < ApplicationRecord
     return unless user && account
 
     unless user.account_id == account_id
-      errors.add(:user, 'must belong to the specified account')
+      errors.add(:user, I18n.t('activerecord.errors.models.license_assignment.attributes.user.must_belong_to_account'))
     end
   end
 
@@ -37,7 +37,7 @@ class LicenseAssignment < ApplicationRecord
     ).active.exists?
 
     if active_subscription_exists
-      errors.add(:base, 'User already has an active license for this product')
+      errors.add(:base, I18n.t('activerecord.errors.models.license_assignment.messages.user_already_has_active_license'))
     end
   end
 end

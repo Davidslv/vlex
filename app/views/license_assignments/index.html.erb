@@ -37,10 +37,10 @@
   <div class="grid grid-cols-3 gap-6">
     <!-- Left Column: Products -->
     <div class="bg-white rounded-lg shadow-md p-6">
-      <h2 class="text-xl font-semibold mb-4">Products</h2>
+      <h2 class="text-xl font-semibold mb-4"><%= t('license_assignments.index.title') %></h2>
       <div class="space-y-3 max-h-96 overflow-y-auto">
         <% if @products.empty? %>
-          <p class="text-gray-500 text-sm">No products with active subscriptions available.</p>
+          <p class="text-gray-500 text-sm"><%= t('license_assignments.index.no_products') %></p>
         <% else %>
           <% @products.each do |product_info| %>
             <label class="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded cursor-pointer">
@@ -66,23 +66,23 @@
     <!-- Middle Column: Buttons -->
     <div class="flex flex-col justify-center items-center space-y-4">
       <%= form_with url: account_license_assignments_path(@account), method: :post, local: true, id: "assign-form", class: "w-full", data: { turbo: false }, autocomplete: "off" do |form| %>
-        <%= form.submit "Assign",
+        <%= form.submit t('actions.assign'),
             class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg cursor-pointer w-full" %>
       <% end %>
       <%= form_with url: bulk_destroy_account_license_assignments_path(@account), method: :delete, local: true, id: "unassign-form", class: "w-full", data: { turbo: false }, autocomplete: "off" do |form| %>
-        <%= form.submit "Unassign",
+        <%= form.submit t('actions.unassign'),
             class: "bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-8 rounded-lg cursor-pointer w-full" %>
       <% end %>
-      <%= link_to "Back to Account", account_path(@account),
+      <%= link_to t('license_assignments.index.back_to_account'), account_path(@account),
           class: "text-gray-600 hover:text-gray-900 text-sm underline" %>
     </div>
 
     <!-- Right Column: Users -->
     <div class="bg-white rounded-lg shadow-md p-6">
-      <h2 class="text-xl font-semibold mb-4">Users</h2>
+      <h2 class="text-xl font-semibold mb-4"><%= t('license_assignments.index.users_title') %></h2>
       <div class="space-y-3 max-h-96 overflow-y-auto">
         <% if @users.empty? %>
-          <p class="text-gray-500 text-sm">No users in this account.</p>
+          <p class="text-gray-500 text-sm"><%= t('license_assignments.index.no_users') %></p>
         <% else %>
           <% @users.each do |user| %>
             <%
@@ -169,7 +169,7 @@
 
       if (productCheckboxes.length === 0 || userCheckboxes.length === 0) {
         e.preventDefault();
-        alert('Please select at least one product and one user.');
+        alert('<%= j(t('flash.select_product_and_user')) %>');
         return false;
       }
 
@@ -187,7 +187,7 @@
 
       if (productCheckboxes.length === 0 || userCheckboxes.length === 0) {
         e.preventDefault();
-        alert('Please select at least one product and one user.');
+        alert('<%= j(t('flash.select_product_and_user')) %>');
         return false;
       }
 

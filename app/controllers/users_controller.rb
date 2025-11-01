@@ -16,7 +16,7 @@ class UsersController < ApplicationController
     @user = @account.users.build(user_params)
 
     if @user.save
-      redirect_to account_users_path(@account), notice: 'User was successfully added.'
+      redirect_to account_users_path(@account), notice: t('flash.user_added')
     else
       render :new, status: :unprocessable_entity
     end

@@ -1,14 +1,14 @@
 <div class="w-full">
   <div class="mb-6">
-    <%= link_to "← Back to Account", account_path(@account), class: "text-blue-600 hover:text-blue-800 mb-4 inline-block" %>
+    <%= link_to t('subscriptions.index.back_to_account'), account_path(@account), class: "text-blue-600 hover:text-blue-800 mb-4 inline-block" %>
   </div>
 
   <div class="flex justify-between items-center mb-6">
     <div>
-      <h1 class="text-3xl font-bold">Subscriptions for <%= @account.name %></h1>
-      <p class="text-gray-500 mt-1">Manage product subscriptions for this account</p>
+      <h1 class="text-3xl font-bold"><%= t('subscriptions.index.title', account_name: @account.name) %></h1>
+      <p class="text-gray-500 mt-1"><%= t('subscriptions.index.manage_subscriptions') %></p>
     </div>
-    <%= link_to "Add Subscription", new_account_subscription_path(@account), class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg" %>
+    <%= link_to t('subscriptions.index.new_subscription'), new_account_subscription_path(@account), class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg" %>
   </div>
 
   <% if @subscriptions.any? %>
@@ -16,11 +16,11 @@
       <table class="min-w-full divide-y divide-gray-200">
         <thead class="bg-gray-50">
           <tr>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Licenses</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Issued</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Expires</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t('subscriptions.form.product_label') %></th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t('subscriptions.form.number_of_licenses') %></th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t('subscriptions.form.issued_at') %></th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t('subscriptions.form.expires_at') %></th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t('table.actions') %></th>
           </tr>
         </thead>
         <tbody class="bg-white divide-y divide-gray-200">
@@ -39,9 +39,9 @@
                 <div class="text-sm text-gray-500"><%= subscription.expires_at ? format_datetime(subscription.expires_at) : 'N/A' %></div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-3">
-                <%= link_to "Edit", edit_account_subscription_path(@account, subscription), class: "text-blue-600 hover:text-blue-900" %>
-                <%= link_to "Delete", account_subscription_path(@account, subscription),
-                    data: { turbo_method: :delete, turbo_confirm: "Are you sure you want to delete this subscription?" },
+                <%= link_to t('actions.edit'), edit_account_subscription_path(@account, subscription), class: "text-blue-600 hover:text-blue-900" %>
+                <%= link_to t('actions.delete'), account_subscription_path(@account, subscription),
+                    data: { turbo_method: :delete, turbo_confirm: t('subscriptions.delete_confirm') },
                     class: "text-red-600 hover:text-red-900" %>
               </td>
             </tr>
@@ -51,8 +51,8 @@
     </div>
   <% else %>
     <div class="bg-white shadow-md rounded-lg p-8 text-center">
-      <p class="text-gray-500 mb-4">No subscriptions for this account yet.</p>
-      <%= link_to "Add your first subscription", new_account_subscription_path(@account), class: "inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg" %>
+      <p class="text-gray-500 mb-4"><%= t('subscriptions.index.no_subscriptions') %></p>
+      <%= link_to t('subscriptions.index.add_first_subscription'), new_account_subscription_path(@account), class: "inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg" %>
     </div>
   <% end %>
 </div>
