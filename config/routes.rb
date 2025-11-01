@@ -14,6 +14,7 @@ Rails.application.routes.draw do
 
   resources :accounts do
     resources :users, only: [:index, :new, :create]
+    resources :subscriptions
   end
   resources :products
 end
