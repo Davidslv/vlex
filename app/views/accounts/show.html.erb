@@ -4,7 +4,10 @@
   </div>
 
   <div class="bg-white shadow-md rounded-lg p-6">
-    <h1 class="text-3xl font-bold mb-6"><%= @account.name %></h1>
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold"><%= @account.name %></h1>
+      <%= link_to "Manage Users", account_users_path(@account), class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg" %>
+    </div>
 
     <div class="border-t pt-4">
       <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
