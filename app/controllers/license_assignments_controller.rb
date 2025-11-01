@@ -2,21 +2,7 @@ class LicenseAssignmentsController < ApplicationController
   before_action :set_account
 
   def index
-    # Get all products with license info
-    products_with_licenses = Product.all.map do |product|
-      total = LicenseAssignmentService.total_licenses_for_product(@account, product)
-      used = LicenseAssignmentService.used_licenses_for_product(@account, product)
-      available = LicenseAssignmentService.available_licenses_for_product(@account, product)
-
-      {
-        product: product,
-        total: total,
-        used: used,
-        available: available
-      }
-    end
-
-    @products = products_with_licenses.select { |p| p[:total] > 0 } # Only show products with active subscriptions
+    @products = LicenseAssignmentService.products_with_license_info(@account)
     @users = @account.users.order(:name)
   end
 

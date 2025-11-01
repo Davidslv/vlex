@@ -101,5 +101,26 @@ class LicenseAssignmentService
     assignments.destroy_all
     { success: true, errors: [], count: count }
   end
+
+  def self.products_with_license_info(account, only_with_active_subscriptions: true)
+    products_with_licenses = Product.all.map do |product|
+      total = total_licenses_for_product(account, product)
+      used = used_licenses_for_product(account, product)
+      available = available_licenses_for_product(account, product)
+
+      {
+        product: product,
+        total: total,
+        used: used,
+        available: available
+      }
+    end
+
+    if only_with_active_subscriptions
+      products_with_licenses.select { |p| p[:total] > 0 }
+    else
+      products_with_licenses
+    end
+  end
 end
 

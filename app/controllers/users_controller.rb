@@ -1,6 +1,5 @@
 class UsersController < ApplicationController
   before_action :set_account
-  before_action :set_user, only: []
 
   def index
     # Ideally we would use a pagination gem here,
@@ -27,10 +26,6 @@ class UsersController < ApplicationController
 
   def set_account
     @account = Account.find(params[:account_id])
-  end
-
-  def set_user
-    @user = @account.users.find(params[:id])
   end
 
   def user_params

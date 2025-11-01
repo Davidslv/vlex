@@ -560,5 +560,96 @@ RSpec.describe LicenseAssignmentService, type: :service do
       expect(available).to eq(0)
     end
   end
+
+  describe '.products_with_license_info' do
+    it 'returns products with license information' do
+      subscription1 = Subscription.create!(
+        account: account,
+        product: product1,
+        number_of_licenses: 10,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+      subscription2 = Subscription.create!(
+        account: account,
+        product: product2,
+        number_of_licenses: 5,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+
+      LicenseAssignment.create!(account: account, user: user1, product: product1)
+
+      result = LicenseAssignmentService.products_with_license_info(account)
+
+      expect(result).to be_an(Array)
+      expect(result.length).to eq(2)
+
+      product1_info = result.find { |p| p[:product].id == product1.id }
+      expect(product1_info).to be_present
+      expect(product1_info[:total]).to eq(10)
+      expect(product1_info[:used]).to eq(1)
+      expect(product1_info[:available]).to eq(9)
+
+      product2_info = result.find { |p| p[:product].id == product2.id }
+      expect(product2_info).to be_present
+      expect(product2_info[:total]).to eq(5)
+      expect(product2_info[:used]).to eq(0)
+      expect(product2_info[:available]).to eq(5)
+    end
+
+    it 'only returns products with active subscriptions by default' do
+      # Create product with active subscription
+      Subscription.create!(
+        account: account,
+        product: product1,
+        number_of_licenses: 10,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+
+      # product2 has no subscription
+
+      result = LicenseAssignmentService.products_with_license_info(account)
+
+      expect(result.length).to eq(1)
+      expect(result.first[:product].id).to eq(product1.id)
+    end
+
+    it 'returns all products when only_with_active_subscriptions is false' do
+      # Ensure both products exist
+      product1 # Trigger let block
+      product2 # Trigger let block
+
+      # Create product with active subscription
+      Subscription.create!(
+        account: account,
+        product: product1,
+        number_of_licenses: 10,
+        issued_at: 1.month.ago,
+        expires_at: 1.year.from_now
+      )
+
+      # product2 has no subscription
+
+      result = LicenseAssignmentService.products_with_license_info(account, only_with_active_subscriptions: false)
+
+      # Should include all products (both with and without subscriptions)
+      product_ids = result.map { |p| p[:product].id }
+      expect(product_ids).to include(product1.id)
+      expect(product_ids).to include(product2.id)
+
+      product1_info = result.find { |p| p[:product].id == product1.id }
+      product2_info = result.find { |p| p[:product].id == product2.id }
+
+      expect(product1_info[:total]).to eq(10)
+      expect(product2_info[:total]).to eq(0)
+    end
+
+    it 'returns empty array when account has no active subscriptions' do
+      result = LicenseAssignmentService.products_with_license_info(account)
+      expect(result).to be_empty
+    end
+  end
 end
 
