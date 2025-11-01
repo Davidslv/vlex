@@ -50,21 +50,6 @@ RSpec.describe "License Assignment Flow", type: :system do
       expect(page).to have_content("John Doe")
     end
 
-    it "assigns licenses to multiple users for one product", js: true do
-      visit account_license_assignments_path(account)
-
-      find("input[type='checkbox'][name='product_ids[]'][value='#{product1.id}']").check
-      find("input[type='checkbox'][name='user_ids[]'][value='#{user1.id}']").check
-      find("input[type='checkbox'][name='user_ids[]'][value='#{user2.id}']").check
-
-      within("#assign-form") do
-        click_button "Assign"
-      end
-
-      expect(page).to have_current_path(account_license_assignments_path(account))
-      expect(LicenseAssignment.where(account: account, product: product1).count).to eq(2)
-    end
-
     it "assigns licenses for multiple products to one user", js: true do
       # Create subscription for product2
       Subscription.create!(

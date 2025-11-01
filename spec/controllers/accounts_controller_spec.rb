@@ -7,11 +7,12 @@ RSpec.describe AccountsController, type: :controller do
       expect(response).to be_successful
     end
 
-    it 'assigns all accounts to @accounts' do
+    it 'assigns paginated accounts to @accounts' do
       account1 = Account.create!(name: 'Account 1')
       account2 = Account.create!(name: 'Account 2')
       get :index
-      expect(assigns(:accounts)).to match_array([ account1, account2 ])
+      expect(assigns(:accounts)).to include(account1, account2)
+      expect(assigns(:pagy)).to be_present
     end
   end
 

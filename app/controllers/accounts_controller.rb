@@ -2,10 +2,7 @@ class AccountsController < ApplicationController
   before_action :set_account, only: [ :show, :edit, :update, :destroy ]
 
   def index
-    # Ideally we would use a pagination gem here,
-    # but for now we'll just get all accounts
-    # and order them by created_at in descending order
-    @accounts = Account.all.order(created_at: :desc)
+    @pagy, @accounts = pagy(Account.order(created_at: :desc))
   end
 
   def show

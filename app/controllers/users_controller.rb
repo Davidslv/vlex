@@ -3,10 +3,7 @@ class UsersController < ApplicationController
   before_action :set_user, only: [ :edit, :update, :destroy ]
 
   def index
-    # Ideally we would use a pagination gem here,
-    # but for now we'll just get all users for this account
-    # and order them by created_at in descending order
-    @users = @account.users.order(created_at: :desc)
+    @pagy, @users = pagy(@account.users.order(created_at: :desc))
   end
 
   def new
