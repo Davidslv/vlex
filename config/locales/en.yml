@@ -74,7 +74,8 @@ en:
     index:
       title: "Accounts"
       no_accounts: "No accounts yet."
-
+    new:
+      back_to_accounts: "← Back to Accounts"
     show:
       back_to_accounts: "← Back to Accounts"
       account_id: "Account ID"
