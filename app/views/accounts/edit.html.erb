@@ -1,0 +1,16 @@
+<div class="w-full max-w-2xl mx-auto">
+  <div class="mb-6">
+    <%= link_to "← #{t('accounts.new.back_to_accounts')}", accounts_path, class: "text-blue-600 hover:text-blue-800 mb-4 inline-block" %>
+  </div>
+
+  <div class="bg-white shadow-md rounded-lg p-6">
+    <h1 class="text-3xl font-bold mb-6"><%= t('accounts.edit.title') %></h1>
+
+    <%= render 'form', account: @account %>
+
+    <div class="mt-4">
+      <%= link_to t('actions.cancel'), account_path(@account), class: "text-gray-600 hover:text-gray-800" %>
+    </div>
+  </div>
+</div>
+

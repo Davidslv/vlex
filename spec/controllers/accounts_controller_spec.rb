@@ -74,4 +74,105 @@ RSpec.describe AccountsController, type: :controller do
       end
     end
   end
+
+  describe 'GET #edit' do
+    let(:account) { Account.create!(name: 'Test Account') }
+
+    it 'returns a successful response' do
+      get :edit, params: { id: account.id }
+      expect(response).to be_successful
+    end
+
+    it 'assigns the requested account to @account' do
+      get :edit, params: { id: account.id }
+      expect(assigns(:account)).to eq(account)
+    end
+  end
+
+  describe 'PATCH #update' do
+    let(:account) { Account.create!(name: 'Test Account') }
+
+    context 'with valid parameters' do
+      it 'updates the account' do
+        patch :update, params: { id: account.id, account: { name: 'Updated Account' } }
+        account.reload
+        expect(account.name).to eq('Updated Account')
+      end
+
+      it 'redirects to the account show page' do
+        patch :update, params: { id: account.id, account: { name: 'Updated Account' } }
+        expect(response).to redirect_to(account_path(account))
+      end
+
+      it 'shows a success notice' do
+        patch :update, params: { id: account.id, account: { name: 'Updated Account' } }
+        expect(flash[:notice]).to eq(I18n.t('flash.account_updated'))
+      end
+    end
+
+    context 'with invalid parameters' do
+      it 'does not update the account' do
+        original_name = account.name
+        patch :update, params: { id: account.id, account: { name: '' } }
+        account.reload
+        expect(account.name).to eq(original_name)
+      end
+
+      it 'renders the edit template' do
+        patch :update, params: { id: account.id, account: { name: '' } }
+        expect(response).to render_template(:edit)
+      end
+
+      it 'assigns errors to @account' do
+        patch :update, params: { id: account.id, account: { name: '' } }
+        expect(assigns(:account).errors).not_to be_empty
+      end
+    end
+  end
+
+  describe 'DELETE #destroy' do
+    let!(:account) { Account.create!(name: 'Test Account') }
+
+    it 'deletes the account' do
+      expect {
+        delete :destroy, params: { id: account.id }
+      }.to change(Account, :count).by(-1)
+    end
+
+    it 'redirects to the accounts index' do
+      delete :destroy, params: { id: account.id }
+      expect(response).to redirect_to(accounts_path)
+    end
+
+    it 'shows a success notice' do
+      delete :destroy, params: { id: account.id }
+      expect(flash[:notice]).to eq(I18n.t('flash.account_deleted'))
+    end
+
+    context 'with associated records' do
+      let!(:user) { User.create!(name: 'Test User', email: 'test@example.com', account: account) }
+      let!(:subscription) do
+        product = Product.create!(name: 'Test Product')
+        Subscription.create!(
+          account: account,
+          product: product,
+          number_of_licenses: 10,
+          issued_at: 1.month.ago,
+          expires_at: 1.year.from_now
+        )
+      end
+
+      it 'deletes associated users' do
+        expect {
+          delete :destroy, params: { id: account.id }
+        }.to change(User, :count).by(-1)
+      end
+
+      it 'deletes associated subscriptions' do
+        expect {
+          delete :destroy, params: { id: account.id }
+        }.to change(Subscription, :count).by(-1)
+      end
+    end
+  end
 end

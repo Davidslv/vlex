@@ -1,0 +1,16 @@
+<div class="w-full max-w-2xl mx-auto">
+  <div class="mb-6">
+    <%= link_to "← #{t('products.show.back_to_products')}", products_path, class: "text-blue-600 hover:text-blue-800 mb-4 inline-block" %>
+  </div>
+
+  <div class="bg-white shadow-md rounded-lg p-6">
+    <h1 class="text-3xl font-bold mb-6"><%= t('products.edit.title') %></h1>
+
+    <%= render 'form', product: @product %>
+
+    <div class="mt-4">
+      <%= link_to t('actions.cancel'), product_path(@product), class: "text-gray-600 hover:text-gray-800" %>
+    </div>
+  </div>
+</div>
+

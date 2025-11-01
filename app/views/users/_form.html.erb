@@ -35,6 +35,6 @@
   </div>
 
   <div>
-    <%= form.submit t('users.form.add_user'), class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg cursor-pointer" %>
+    <%= form.submit user.persisted? ? t('users.form.update_user') : t('users.form.add_user'), class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg cursor-pointer" %>
   </div>
 <% end %>

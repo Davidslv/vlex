@@ -13,7 +13,7 @@ Rails.application.routes.draw do
   root "accounts#index"
 
   resources :accounts do
-    resources :users, only: [:index, :new, :create]
+    resources :users, only: [:index, :new, :create, :edit, :update, :destroy]
     resources :subscriptions
     resources :license_assignments, only: [:index, :create] do
       collection do
