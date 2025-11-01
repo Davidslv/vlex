@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_11_01_110751) do
+ActiveRecord::Schema[8.0].define(version: 2025_11_01_221041) do
   create_table "accounts", force: :cascade do |t|
     t.string "name"
     t.datetime "created_at", null: false
@@ -23,6 +23,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_01_110751) do
     t.integer "product_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["account_id", "product_id", "user_id"], name: "index_license_assignments_on_account_product_user", unique: true
+    t.index ["account_id", "product_id"], name: "index_license_assignments_on_account_and_product"
     t.index ["account_id"], name: "index_license_assignments_on_account_id"
     t.index ["product_id"], name: "index_license_assignments_on_product_id"
     t.index ["user_id"], name: "index_license_assignments_on_user_id"
@@ -44,6 +46,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_01_110751) do
     t.datetime "expires_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["account_id", "issued_at", "expires_at"], name: "index_subscriptions_on_account_and_active_period"
+    t.index ["account_id", "product_id"], name: "index_subscriptions_on_account_and_product"
     t.index ["account_id"], name: "index_subscriptions_on_account_id"
     t.index ["product_id"], name: "index_subscriptions_on_product_id"
   end
@@ -55,6 +59,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_01_110751) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_users_on_account_id"
+    t.index ["email"], name: "index_users_on_email", unique: true
   end
 
   add_foreign_key "license_assignments", "accounts"
