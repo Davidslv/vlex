@@ -15,26 +15,19 @@ The License Management System allows administrators to:
 
 ### Core Functionality
 
-- **Account Management**: Create and view accounts (read-only after creation)
-- **Product Management**: Create and view products (read-only after creation)
-- **User Management**: Create and list users within accounts (no edit/delete)
-- **Subscription Management**: Full CRUD operations for subscriptions linking accounts to products with:
-  - Number of licenses
-  - Issue date
-  - Expiration date (must be in the future)
-- **License Assignment**: Bulk assign/unassign licenses to multiple users for multiple products
-  - Validates license availability
-  - Prevents duplicate active license assignments
-  - Custom three-column UI for easy selection
+- **Account Management**: Full CRUD for client organizations
+- **Product Management**: Full CRUD for software offerings
+- **User Management**: Full CRUD nested under accounts, email uniqueness enforced
+- **Subscription Management**: Full CRUD linking accounts to products with license counts and expiration dates
+- **License Assignment**: Bulk assign/unassign operations with availability validation
 
 ### Technical Features
 
-- RESTful operations: Create and Read operations for accounts and products; Full CRUD for subscriptions
-- Internationalization (I18n) support with English locale
-- Comprehensive test coverage using RSpec
-- Service layer architecture for business logic
-- Modern UI built with Tailwind CSS
-- Responsive design
+- Full RESTful CRUD for all resources
+- I18n support with English locale
+- RSpec test suite with high coverage
+- Service layer for business logic
+- Tailwind CSS for styling
 
 ## Tech Stack
 
@@ -91,11 +84,7 @@ bin/rails db:create db:migrate
 bin/rails db:seed
 ```
 
-The seed file creates:
-- 3 sample accounts
-- 5 products (vLex products and document management tools)
-- 8 users across the accounts
-- 22 subscriptions with varying license counts
+Seed data includes 3 accounts, 5 products, 8 users, and 22 subscriptions with varying license counts.
 
 ## Running the Application
 
@@ -117,12 +106,9 @@ The application will be available at `http://localhost:3000`
 
 ### First Steps
 
-1. Navigate to `http://localhost:3000` - you'll see the accounts index
-2. Click "New Account" to create your first account
-3. Navigate to an account and explore:
-   - **Manage Users**: Add users to the account
-   - **Manage Subscriptions**: Create subscriptions for products
-   - **Assign Licenses**: Use the three-column interface to assign licenses
+1. Navigate to `http://localhost:3000` to view the accounts index
+2. Create an account or load seed data: `bin/rails db:seed`
+3. Navigate to an account to manage users, subscriptions, and license assignments
 
 ## Running Tests
 
@@ -160,100 +146,71 @@ open coverage/index.html
 
 ```
 app/
-├── controllers/          # Application controllers
+├── controllers/
 │   ├── accounts_controller.rb
 │   ├── products_controller.rb
 │   ├── users_controller.rb
 │   ├── subscriptions_controller.rb
 │   └── license_assignments_controller.rb
-├── models/               # ActiveRecord models
+├── models/
 │   ├── account.rb
 │   ├── product.rb
 │   ├── user.rb
 │   ├── subscription.rb
 │   └── license_assignment.rb
-├── services/             # Business logic services
+├── services/
 │   └── license_assignment_service.rb
-└── views/                # ERB templates
+└── views/
 
 config/
 ├── locales/
-│   └── en.yml            # Internationalization strings
-└── routes.rb             # Application routes
+│   └── en.yml
+└── routes.rb
 
 db/
-├── migrate/              # Database migrations
-└── seeds.rb              # Seed data
+├── migrate/
+└── seeds.rb
 
-spec/                      # RSpec test files
+spec/
 ├── models/
 ├── controllers/
-└── services/
+├── services/
+└── helpers/
 ```
 
-## Available Operations
-
-### Resource Operations
-
-| Resource | Index | Show | New | Create | Edit | Update | Destroy | Notes |
-|----------|-------|------|-----|--------|------|--------|---------|-------|
-| Accounts | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | Read-only after creation |
-| Products | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | Read-only after creation |
-| Users | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | Nested under accounts |
-| Subscriptions | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | Full CRUD, nested under accounts |
-| License Assignments | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ✅* | Bulk operations only (*bulk_destroy) |
 
 ## Key Functionality
 
 ### License Assignment Flow
 
-1. Navigate to an account's detail page
-2. Click "Assign Licenses"
-3. In the three-column interface:
-   - **Left**: Select products (shows available/total licenses)
-   - **Right**: Select users (shows existing product assignments)
-   - **Center**: Click "Assign" or "Unassign"
-4. The system validates:
-   - At least one product and one user selected
-   - Sufficient licenses available
-   - No duplicate active license assignments
+1. Navigate to account detail page and click "Assign Licenses"
+2. Select products (left column) and users (right column) using checkboxes
+3. Click "Assign" or "Unassign" to perform bulk operations
+4. System validates license availability and prevents duplicate assignments
 
 ### Business Rules
 
-- **Subscriptions**:
-  - `expires_at` must be in the future
-  - `expires_at` must be after `issued_at`
-  - `number_of_licenses` must be >= 0
-
-- **Users**:
-  - Email must be unique across all users
-  - Must belong to an account
-
-- **License Assignments**:
-  - User must belong to the specified account
-  - Cannot assign duplicate active licenses for the same product
-  - Cannot exceed available license count
+- **Accounts**: Name required; deletion cascades to all associated records
+- **Products**: Name required; deletion cascades to subscriptions and assignments
+- **Users**: Name and email required; email unique across all users; nested under accounts
+- **Subscriptions**: All fields required; `expires_at` must be in future and after `issued_at`; `number_of_licenses` >= 0; only active subscriptions count toward license availability
+- **License Assignments**: User must belong to account; prevents duplicate active assignments; validates available license count before assignment
 
 ### Service Layer
 
-Business logic is encapsulated in the `LicenseAssignmentService`:
+`LicenseAssignmentService` handles license calculations and bulk operations:
 
 - `available_licenses_for_product(account, product)` - Calculates available licenses
-- `total_licenses_for_product(account, product)` - Sums active subscriptions
+- `total_licenses_for_product(account, product)` - Sums licenses from active subscriptions
 - `used_licenses_for_product(account, product)` - Counts existing assignments
 - `bulk_assign(account:, product_ids:, user_ids:)` - Bulk assignment with validation
 - `bulk_unassign(account:, product_ids:, user_ids:)` - Bulk unassignment
 - `products_with_license_info(account)` - Returns products with license metadata
+- `users_with_active_products(account)` - Returns user-to-products mapping (optimized to avoid N+1)
 
 ## Internationalization
 
-All user-facing messages are stored in `config/locales/en.yml`. The application uses Rails I18n for:
-
-- Flash messages (notices and alerts)
-- Error messages
-- Form labels and placeholders
-- Button text
-- Navigation items
+All user-facing strings are stored in `config/locales/en.yml`. The application uses Rails I18n for flash messages, form labels, button text, navigation items, and error messages.
 
 ## Development
 
@@ -281,37 +238,17 @@ bundle exec brakeman
 
 ## Troubleshooting
 
-### Database Issues
-
-If you encounter database errors:
-
-```bash
-bin/rails db:drop db:create db:migrate db:seed
-```
-
-### Asset Compilation Issues
-
-If Tailwind CSS isn't loading properly:
-
-```bash
-bin/rails tailwindcss:build
-```
-
-### Test Database Issues
-
-Reset the test database:
-
-```bash
-RAILS_ENV=test bin/rails db:reset
-```
+- Database errors: `bin/rails db:drop db:create db:migrate db:seed`
+- Tailwind CSS issues: `bin/rails tailwindcss:build`
+- Test database: `RAILS_ENV=test bin/rails db:reset`
 
 ## Contributing
 
-1. Follow the existing code style (checked by RuboCop)
-2. Write tests for new features (target 100% coverage)
-3. Keep controllers thin - move business logic to services
-4. Use I18n for all user-facing strings
-5. Follow TDD (Test-Driven Development) approach
+- Follow existing code style (RuboCop)
+- Write tests for new features (target 100% coverage)
+- Keep controllers thin - delegate business logic to services
+- Use I18n for all user-facing strings
+- Follow RESTful conventions
 
 ## License
 
