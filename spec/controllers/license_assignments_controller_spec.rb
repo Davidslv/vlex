@@ -64,6 +64,16 @@ RSpec.describe LicenseAssignmentsController, type: :controller do
     before { subscription }
 
     context 'with valid parameters' do
+      let!(:subscription) do
+        Subscription.create!(
+          account: account,
+          product: product,
+          number_of_licenses: 10,
+          issued_at: 1.month.ago,
+          expires_at: 1.year.from_now
+        )
+      end
+
       it 'calls LicenseAssignmentService.bulk_assign with correct parameters' do
         expect(LicenseAssignmentService).to receive(:bulk_assign).with(
           account: account,
