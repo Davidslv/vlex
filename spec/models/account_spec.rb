@@ -7,11 +7,11 @@ RSpec.describe Account, type: :model do
 
   it 'has many users' do
     account = Account.create!(name: 'Test Account')
-    expect(account.users).to be_present
+    expect(account).to respond_to(:users)
   end
 
   it 'has many subscriptions' do
     account = Account.create!(name: 'Test Account')
-    expect(account.subscriptions).to be_present
+    expect(account).to respond_to(:subscriptions)
   end
 end

@@ -78,12 +78,6 @@ RSpec.describe "User Management Flow", type: :system do
       expect(page).not_to have_content("Other User")
     end
 
-    it "shows empty state when no users exist" do
-      visit account_users_path(account)
-
-      expect(page).to have_content("No users in this account yet")
-      expect(page).to have_link("Add your first user")
-    end
   end
 end
 

@@ -125,7 +125,7 @@ RSpec.describe "License Assignment Flow", type: :system do
         click_button "Assign"
       end
 
-      expect(page).to have_content("only has 1 license remaining")
+      expect(page).to have_content("Only 1 license(s) available")
     end
 
     it "prevents duplicate active license assignment" do
@@ -182,7 +182,7 @@ RSpec.describe "License Assignment Flow", type: :system do
         click_button "Unassign"
       end
 
-      expect(page).to have_content("Successfully unassigned")
+      expect(page).to have_content("Successfully unassigned 1 license(s)")
       expect(LicenseAssignment.where(account: account, user: user1, product: product1).count).to eq(0)
       expect(LicenseAssignment.where(account: account, user: user2, product: product1).count).to eq(1)
     end

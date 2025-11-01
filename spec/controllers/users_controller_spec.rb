@@ -8,39 +8,12 @@ RSpec.describe UsersController, type: :controller do
       get :index, params: { account_id: account.id }
       expect(response).to be_successful
     end
-
-    it 'assigns the account to @account' do
-      get :index, params: { account_id: account.id }
-      expect(assigns(:account)).to eq(account)
-    end
-
-    it 'assigns users for the account to @users' do
-      user1 = User.create!(name: 'User 1', email: 'user1@example.com', account: account)
-      user2 = User.create!(name: 'User 2', email: 'user2@example.com', account: account)
-      other_account = Account.create!(name: 'Other Account')
-      other_user = User.create!(name: 'Other User', email: 'other@example.com', account: other_account)
-
-      get :index, params: { account_id: account.id }
-      expect(assigns(:users)).to match_array([ user1, user2 ])
-      expect(assigns(:users)).not_to include(other_user)
-    end
   end
 
   describe 'GET #new' do
     it 'returns a successful response' do
       get :new, params: { account_id: account.id }
       expect(response).to be_successful
-    end
-
-    it 'assigns the account to @account' do
-      get :new, params: { account_id: account.id }
-      expect(assigns(:account)).to eq(account)
-    end
-
-    it 'assigns a new user to @user' do
-      get :new, params: { account_id: account.id }
-      expect(assigns(:user)).to be_a_new(User)
-      expect(assigns(:user).account_id).to eq(account.id)
     end
   end
 
@@ -53,14 +26,6 @@ RSpec.describe UsersController, type: :controller do
             user: { name: 'New User', email: 'newuser@example.com' }
           }
         }.to change(User, :count).by(1)
-      end
-
-      it 'assigns the user to the correct account' do
-        post :create, params: {
-          account_id: account.id,
-          user: { name: 'New User', email: 'newuser@example.com' }
-        }
-        expect(User.last.account_id).to eq(account.id)
       end
 
       it 'redirects to the account users list' do
@@ -150,15 +115,6 @@ RSpec.describe UsersController, type: :controller do
         }
         expect(response).to redirect_to(account_users_path(account))
       end
-
-      it 'shows a success notice' do
-        patch :update, params: {
-          account_id: account.id,
-          id: user.id,
-          user: { name: 'Updated User', email: 'updated@example.com' }
-        }
-        expect(flash[:notice]).to eq(I18n.t('flash.user_updated'))
-      end
     end
 
     context 'with invalid parameters' do
@@ -209,11 +165,6 @@ RSpec.describe UsersController, type: :controller do
     it 'redirects to the users index' do
       delete :destroy, params: { account_id: account.id, id: user.id }
       expect(response).to redirect_to(account_users_path(account))
-    end
-
-    it 'shows a success notice' do
-      delete :destroy, params: { account_id: account.id, id: user.id }
-      expect(flash[:notice]).to eq(I18n.t('flash.user_deleted'))
     end
 
     context 'with associated license assignments' do

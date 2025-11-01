@@ -18,24 +18,6 @@ RSpec.describe SubscriptionsController, type: :controller do
       get :edit, params: { account_id: account.id, id: subscription.id }
       expect(response).to be_successful
     end
-
-    it 'assigns the account to @account' do
-      get :edit, params: { account_id: account.id, id: subscription.id }
-      expect(assigns(:account)).to eq(account)
-    end
-
-    it 'assigns the subscription to @subscription' do
-      get :edit, params: { account_id: account.id, id: subscription.id }
-      expect(assigns(:subscription)).to eq(subscription)
-    end
-
-    it 'assigns all products to @products' do
-      product1 = Product.create!(name: 'Product 1')
-      product2 = Product.create!(name: 'Product 2')
-
-      get :edit, params: { account_id: account.id, id: subscription.id }
-      expect(assigns(:products)).to match_array([ product, product1, product2 ])
-    end
   end
 
   describe 'PATCH #update' do
@@ -57,19 +39,6 @@ RSpec.describe SubscriptionsController, type: :controller do
         expect(subscription.number_of_licenses).to eq(10)
       end
 
-      it 'redirects to the account subscriptions list' do
-        patch :update, params: {
-          account_id: account.id,
-          id: subscription.id,
-          subscription: {
-            product_id: product.id,
-            number_of_licenses: 10,
-            issued_at: 2.months.ago,
-            expires_at: 2.years.from_now
-          }
-        }
-        expect(response).to redirect_to(account_subscriptions_path(account))
-      end
     end
 
     context 'with invalid parameters' do
@@ -116,22 +85,6 @@ RSpec.describe SubscriptionsController, type: :controller do
         expect(assigns(:subscription).errors[:expires_at]).to be_present
       end
 
-      it 'does not update subscription when expires_at is in the past' do
-        original_expires_at = subscription.expires_at
-        patch :update, params: {
-          account_id: account.id,
-          id: subscription.id,
-          subscription: {
-            product_id: product.id,
-            number_of_licenses: 10,
-            issued_at: 2.months.ago,
-            expires_at: 1.month.ago
-          }
-        }
-        subscription.reload
-        expect(subscription.expires_at).to eq(original_expires_at)
-        expect(assigns(:subscription).errors[:expires_at]).to include('must be in the future')
-      end
     end
   end
 

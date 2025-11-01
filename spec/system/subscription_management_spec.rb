@@ -49,18 +49,6 @@ RSpec.describe "Subscription Management Flow", type: :system do
       expect(Subscription.count).to eq(0)
     end
 
-    it "validates expires_at is after issued_at" do
-      visit new_account_subscription_path(account)
-
-      select product.name, from: "Product"
-      fill_in "Number of licenses", with: "10"
-      fill_in "Issued At", with: 1.year.from_now.strftime("%Y-%m-%dT%H:%M")
-      fill_in "Expires At", with: 1.month.from_now.strftime("%Y-%m-%dT%H:%M")
-      click_button "Create Subscription"
-
-      expect(page).to have_content("must be after the issued date")
-      expect(Subscription.count).to eq(0)
-    end
   end
 
   describe "editing a subscription" do

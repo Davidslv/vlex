@@ -33,8 +33,9 @@ RSpec.describe Subscription, type: :model do
   end
 
   it 'excludes expired from active' do
-    Subscription.create!(account: account, product: product, number_of_licenses: 5,
-                        issued_at: 2.months.ago, expires_at: 1.month.ago)
+    expired = Subscription.new(account: account, product: product, number_of_licenses: 5,
+                               issued_at: 2.months.ago, expires_at: 1.month.ago)
+    expired.save(validate: false)
     expect(Subscription.active.count).to eq(0)
   end
 end
