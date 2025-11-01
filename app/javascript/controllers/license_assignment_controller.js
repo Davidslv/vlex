@@ -2,44 +2,12 @@ import { Controller } from "@hotwired/stimulus"
 
 // Connects to data-controller="license-assignment"
 export default class extends Controller {
-  static targets = ["assignForm", "unassignForm", "productCheckbox", "userCheckbox"]
+  static targets = ["assignForm", "unassignForm"]
   static values = { errorMessage: String }
 
   connect() {
-    try {
-      // Clean up any leftover hidden inputs from previous submissions on page load
-      this.cleanupHiddenInputs()
-
-      // Set up event listeners for checkbox changes
-      this.setupCheckboxListeners()
-    } catch (error) {
-      console.error('Error in license assignment controller connect():', error)
-    }
-  }
-
-  setupCheckboxListeners() {
-    // Find all product and user checkboxes
-    const productCheckboxes = this.element.querySelectorAll('input[type="checkbox"][name="product_ids[]"]')
-    const userCheckboxes = this.element.querySelectorAll('input[type="checkbox"][name="user_ids[]"]')
-
-    // Add change listeners to product checkboxes
-    productCheckboxes.forEach((checkbox) => {
-      checkbox.addEventListener('change', () => {
-        this.logCurrentSelection()
-      })
-    })
-
-    // Add change listeners to user checkboxes
-    userCheckboxes.forEach((checkbox) => {
-      checkbox.addEventListener('change', () => {
-        this.logCurrentSelection()
-      })
-    })
-  }
-
-  logCurrentSelection() {
-    // This method can be used for debugging if needed
-    // Currently kept for potential future use
+    // Clean up any leftover hidden inputs from previous submissions on page load
+    this.cleanupHiddenInputs()
   }
 
   cleanupHiddenInputs() {
