@@ -69,4 +69,6 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
   gem 'simplecov'
+  # Controller testing helpers (assigns, assert_template)
+  gem 'rails-controller-testing'
 end
