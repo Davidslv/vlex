@@ -1,53 +1,101 @@
 # License Management System
 
-Weekend MVP (16h: Day1 CRUD/tests, Day2 pagy/bulk). 75% cov—good enuf for ship.
+A Rails application for managing product licenses across accounts and users. Administrators can create accounts, manage products, add users, create subscriptions, and assign licenses to users within accounts.
 
-## Quick Start
+---
+
+## Prerequisites
+
+- Ruby 3.x
+- Bundler
+- SQLite3 (development/test)
+
+---
+
+## Installation
 
 ```bash
+# Clone the repository
+git clone <repository-url>
+cd license-management-system
+
+# Install dependencies
 bundle install
-bin/rails db:create db:migrate db:seed
+
+# Setup database
+bin/rails db:setup
+
+# Start the server
 bin/dev
 ```
 
 Navigate to `http://localhost:3000`
 
-## Features
+---
 
-- ✅ Account CRUD (paginated)
-- ✅ Product CRUD (paginated)
-- ✅ User CRUD (nested, paginated)
-- ✅ Subscription CRUD (nested, paginated)
-- ✅ Bulk license assign/unassign
+## What It Does
 
-All 5 stories working. Pagy 5/page. Responsive.
+This application provides operations for:
+
+1. **Accounts** - Customer accounts
+2. **Products** - Products that can be licensed
+3. **Users** - Users belonging to accounts
+4. **Subscriptions** - Subscription plans with license counts per account/product
+5. **License Assignments** - Bulk assignment of product licenses to users
+
+**Key Features:**
+- Bulk license assignment (multiple products → multiple users in one operation)
+- License availability tracking (total/used/available per product)
+- Duplicate prevention
+- Pagination (5 items per page)
+
+---
+
+## Architecture
+
+- **Models** - Data layer with associations and validations
+- **Controllers** - HTTP orchestration
+- **Services** - Business logic (`BulkLicenseAssignmentService`)
+- **Views** - ERB templates with Tailwind CSS
+
+
+---
+
+## Testing
+
+```bash
+# Run all tests
+bundle exec rspec
+
+# Run with coverage
+COVERAGE=true bundle exec rspec
+```
+
+---
 
 ## Tech Stack
 
-- Rails 8.0.4, SQLite3 (TODO: pg migrate)
-- Pagy for pagination
-- Tailwind + Stimulus
-- RSpec ~80 specs, ~75% coverage
+- Rails 8.0.4
+- SQLite3 (development/test)
+- Pagy (pagination)
+- Tailwind CSS (styling)
+- Stimulus (JavaScript)
+- RSpec (testing)
 
-## Seeds
+---
 
-20 records: 5 accounts, 5 products, 5 users, 5 subscriptions
+## Database
+
+The application uses SQLite3 for development and test environments. Migrations are in `db/migrate/`. Run `bin/rails db:migrate` to apply them.
+
+---
+
+## Troubleshooting
 
 ```bash
-bin/rails db:seed
+# Reset database
+bin/rails db:drop db:create db:migrate db:seed
+
+# Prepare test database
+bin/rails db:test:prepare
 ```
-
-## Tests
-
-```bash
-bundle exec rspec
-```
-
-Coverage: ~75% (req tests + core models + critical flows)
-
-## Notes
-
-- Bulk assignment: `product.bulk_assign!(users, account)` - quick impl, assumes <50 records
-- TODO: PostgreSQL migration, background jobs for large bulk ops
-
-Ship it. 🚀
