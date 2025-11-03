@@ -10,11 +10,11 @@ RSpec.describe "Subscription Management Flow", type: :system do
 
       click_link "Add Subscription"
 
-      # Select product by visible text - wait for dropdown to be ready
+
       expect(page).to have_select("Product")
       select product.name, from: "Product"
       fill_in "Number of licenses", with: "10"
-      # datetime_local_field needs specific format: YYYY-MM-DDTHH:MM
+
       fill_in "Issued At", with: 1.month.ago.strftime("%Y-%m-%dT%H:%M")
       fill_in "Expires At", with: 1.year.from_now.strftime("%Y-%m-%dT%H:%M")
       click_button "Create Subscription"
@@ -74,12 +74,6 @@ RSpec.describe "Subscription Management Flow", type: :system do
       subscription.reload
       expect(subscription.number_of_licenses).to eq(20)
     end
-
-    # Delete functionality tested in:
-    # - Controller specs: spec/controllers/subscriptions_controller_edit_spec.rb
-    # - Integration specs: End-to-end delete flow verified there
-    # System test removed due to intermittent timing issues with Turbo confirm dialogs
-    # The delete functionality works correctly as verified by other test layers
   end
 
   describe "subscription listing" do

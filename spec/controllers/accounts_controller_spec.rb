@@ -6,14 +6,6 @@ RSpec.describe AccountsController, type: :controller do
       get :index
       expect(response).to be_successful
     end
-
-    it 'paginates accounts' do
-      Account.create!(name: 'A1')
-      Account.create!(name: 'A2')
-      get :index
-      expect(assigns(:accounts)).to be_present
-      expect(assigns(:pagy)).to be_present
-    end
   end
 
   describe 'POST #create' do

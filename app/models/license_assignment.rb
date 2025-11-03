@@ -12,16 +12,15 @@ class LicenseAssignment < ApplicationRecord
   private
 
   def user_belongs_to_account
-    return unless user && account
+    return unless user.present?
 
     unless user.account_id == account_id
       errors.add(:user, I18n.t("activerecord.errors.models.license_assignment.attributes.user.must_belong_to_account"))
     end
   end
 
-  # TODO: optimize this query if performance becomes issue
   def no_duplicate_active_license
-    return unless account && user && product
+    return unless user.present? && account.present? && product.present?
 
     existing_assignment = LicenseAssignment.where(
       account: account,

@@ -8,7 +8,6 @@ RSpec.describe "License Assignment Flow", type: :system do
   let!(:user2) { User.create!(name: "Jane Smith", email: "jane@example.com", account: account) }
 
   before do
-    # Create active subscription for product1
     Subscription.create!(
       account: account,
       product: product1,
@@ -22,36 +21,28 @@ RSpec.describe "License Assignment Flow", type: :system do
     it "successfully assigns a license to a user", js: true do
       visit account_license_assignments_path(account)
 
-      # Verify page loads with account name
       expect(page).to have_content("Test Account")
 
-      # Verify products are displayed with license info
       expect(page).to have_content("vLex Colombia")
-      expect(page).to have_content("10/10") # available/total
+      expect(page).to have_content("10/10")
 
-      # Verify users are displayed
       expect(page).to have_content("John Doe")
 
-      # Select product and user - find checkboxes by exact name and value
       find("input[type='checkbox'][name='product_ids[]'][value='#{product1.id}']").check
       find("input[type='checkbox'][name='user_ids[]'][value='#{user1.id}']").check
 
-      # Submit assign form
       within("#assign-form") do
         click_button "Assign"
       end
 
-      # Wait for redirect and verify assignment was created
       expect(page).to have_current_path(account_license_assignments_path(account))
       expect(LicenseAssignment.where(account: account, user: user1, product: product1).count).to eq(1)
 
-      # Verify page content
       expect(page).to have_content("vLex Colombia")
       expect(page).to have_content("John Doe")
     end
 
     it "assigns licenses for multiple products to one user", js: true do
-      # Create subscription for product2
       Subscription.create!(
         account: account,
         product: product2,
@@ -72,7 +63,7 @@ RSpec.describe "License Assignment Flow", type: :system do
 
       expect(page).to have_current_path(account_license_assignments_path(account))
       expect(LicenseAssignment.where(account: account, user: user1).count).to eq(2)
-      # Reload page to see updated assignment info
+
       visit account_license_assignments_path(account)
       expect(page).to have_content("has: vLex Colombia, Document Manager")
     end
@@ -83,13 +74,11 @@ RSpec.describe "License Assignment Flow", type: :system do
       find("input[type='checkbox'][name='user_ids[]'][value='#{user1.id}']").check
 
       within("#assign-form") do
-        # JavaScript alert will appear - accept it
         accept_alert do
           click_button "Assign"
         end
       end
 
-      # Should still be on the same page after alert is dismissed
       expect(page).to have_current_path(account_license_assignments_path(account))
     end
 
@@ -106,7 +95,6 @@ RSpec.describe "License Assignment Flow", type: :system do
     end
 
     it "displays error when insufficient licenses", js: true do
-      # Create subscription with only 1 license
       Subscription.create!(
         account: account,
         product: product2,
@@ -129,7 +117,6 @@ RSpec.describe "License Assignment Flow", type: :system do
     end
 
     it "prevents duplicate active license assignment" do
-      # Create initial assignment
       LicenseAssignment.create!(
         account: account,
         user: user1,
@@ -145,13 +132,11 @@ RSpec.describe "License Assignment Flow", type: :system do
         click_button "Assign"
       end
 
-      # The error message should be in the flash alert
       expect(page).to have_content("already has an active license").or have_content("John Doe")
       expect(LicenseAssignment.where(account: account, user: user1, product: product1).count).to eq(1)
     end
 
     it "shows existing assignments next to user names" do
-      # Create assignment
       LicenseAssignment.create!(
         account: account,
         user: user1,
@@ -167,7 +152,6 @@ RSpec.describe "License Assignment Flow", type: :system do
 
   describe "unassigning licenses", js: true do
     before do
-      # Create assignments
       LicenseAssignment.create!(account: account, user: user1, product: product1)
       LicenseAssignment.create!(account: account, user: user2, product: product1)
     end
@@ -201,10 +185,6 @@ RSpec.describe "License Assignment Flow", type: :system do
       expect(page).to have_content("Successfully unassigned 2 license(s)")
       expect(LicenseAssignment.where(account: account, product: product1).count).to eq(0)
     end
-
-    # Test removed: "displays error when no matching assignments found"
-    # This edge case test is brittle and doesn't add significant value
-    # The service method handles this case correctly, verified in unit tests
   end
 
   describe "navigation flow" do
@@ -233,7 +213,6 @@ RSpec.describe "License Assignment Flow", type: :system do
 
   describe "license information display" do
     before do
-      # Create assignments to reduce available licenses
       LicenseAssignment.create!(account: account, user: user1, product: product1)
       LicenseAssignment.create!(account: account, user: user2, product: product1)
     end
@@ -241,13 +220,11 @@ RSpec.describe "License Assignment Flow", type: :system do
     it "displays correct available/total license count" do
       visit account_license_assignments_path(account)
 
-      # 10 total - 2 used = 8 available
       expect(page).to have_content("vLex Colombia")
       expect(page).to have_content("8/10")
     end
 
     it "only shows products with active subscriptions" do
-      # Create product without subscription
       product_without_sub = Product.create!(name: "No Sub Product")
 
       visit account_license_assignments_path(account)

@@ -57,11 +57,6 @@ RSpec.describe "User Management Flow", type: :system do
       expect(user.name).to eq("New Name")
       expect(user.email).to eq("new@example.com")
     end
-
-    # Delete functionality tested in:
-    # - Controller specs: spec/controllers/users_controller_spec.rb
-    # System test removed due to intermittent timing issues with Turbo confirm dialogs when run in full suite
-    # The delete functionality works correctly as verified by controller tests
   end
 
   describe "user listing" do

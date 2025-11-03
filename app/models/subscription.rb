@@ -17,7 +17,7 @@ class Subscription < ApplicationRecord
   private
 
   def expires_at_after_issued_at
-    return unless issued_at.present? && expires_at.present?
+    return unless expires_at.present? && issued_at.present?
 
     if expires_at <= issued_at
       errors.add(:expires_at, "must be after the issued date")
